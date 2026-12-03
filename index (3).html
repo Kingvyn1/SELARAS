@@ -1,0 +1,649 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="description" content="Purwarupa SELARAS: rekonsiliasi prospektus, LRPD, dan laporan keuangan untuk dana hasil IPO. Uji retrospektif dengan data publik.">
+<meta name="theme-color" content="#0f3d34">
+<script>try{var t=localStorage.getItem("selaras-theme");if(t==="light"||t==="dark")document.documentElement.setAttribute("data-theme",t)}catch(e){}</script>
+<title>SELARAS Rekonsiliasi Dana IPO</title>
+<link rel="icon" href="data:image/svg+xml,%3Csvg viewBox='0 0 48 48' aria-hidden='true'%3E%3Crect width='48' height='48' rx='11' fill='%230f3d34' opacity='.14'/%3E%3Cg fill='none' stroke='%230f3d34' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M24 9v29M15 38h18M10 16h28'/%3E%3Ccircle cx='24' cy='12' r='2.2' fill='%230f3d34' stroke='none'/%3E%3Cpath d='M10 16l-5 11h10zM38 16l-5 11h10z'/%3E%3Cpath d='M5 27a5 3 0 0 0 10 0M33 27a5 3 0 0 0 10 0'/%3E%3C/g%3E%3C/svg%3E">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600;700&family=IBM+Plex+Sans+Condensed:wght@600;700&display=swap" rel="stylesheet">
+<style>
+/* VOICE: kertas kerja audit, tenang dan teliti, angka lebih dulu dari kata
+   IDEA: lembar rekonsiliasi tiga kolom dengan tanda centang dan tanda silang auditor
+   PICTURE: tiga dokumen berjajar, nilai ditarik dari kiri ke kanan, selisih ditandai
+   COLOUR and TYPE: kertas putih hangat, tinta hijau tua, merah vermilion untuk selisih; IBM Plex
+   LAYOUT: pilih peran di layar pertama, tiap peran membuka lembar kerjanya sendiri */
+:root{color-scheme:light dark;--bg:#fbfaf6;--paper:#ffffff;--ink:#17201c;--mut:#59645f;--line:#d9d9d0;--band:#0f3d34;--bandink:#eef4f1;--red:#b02c18;--amb:#865200;--grn:#23663f;--redbg:#fbe9e5;--ambbg:#fbf1df;--grnbg:#e6f3ea;--acc:#0f3d34}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#101614;--paper:#18201d;--ink:#e8ece9;--mut:#9aa7a1;--line:#2d3833;--band:#0b2a24;--red:#ff7a63;--amb:#f0b14a;--grn:#6cc690;--redbg:#3a1d17;--ambbg:#352915;--grnbg:#173022;--acc:#247a63}}
+:root[data-theme=light]{color-scheme:light}
+:root[data-theme=dark]{color-scheme:dark;--bg:#101614;--paper:#18201d;--ink:#e8ece9;--mut:#9aa7a1;--line:#2d3833;--band:#0b2a24;--red:#ff7a63;--amb:#f0b14a;--grn:#6cc690;--redbg:#3a1d17;--ambbg:#352915;--grnbg:#173022;--acc:#247a63}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip;font-variant-numeric:tabular-nums}
+a{color:inherit}
+h1,h2,h3{font-family:"IBM Plex Sans Condensed","IBM Plex Sans",sans-serif;line-height:1.08;text-wrap:balance;margin:0}
+h1{font-size:clamp(30px,5vw,48px)}h2{font-size:clamp(22px,3vw,30px)}h3{font-size:18px}
+.band{padding:clamp(22px,4vw,56px) max(5vw,16px)}
+.wrap{max-width:1180px;margin:0 auto}
+header.top{background:var(--band);color:var(--bandink)}
+.brand{display:flex;flex-wrap:wrap;align-items:baseline;gap:6px 14px;justify-content:space-between}
+.brand b{font:700 22px "IBM Plex Sans Condensed",sans-serif;letter-spacing:.02em}
+.brand span{opacity:.8;font-size:14px}
+.note{font-size:13px;color:var(--mut)}
+header .note{color:#c9d8d2}
+.btn{font:500 15px inherit;font-family:inherit;min-height:44px;padding:10px 16px;border-radius:8px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
+.btn:focus-visible,.role:focus-visible,input:focus-visible,summary:focus-visible{outline:3px solid var(--amb);outline-offset:2px}
+.btn.pri{background:var(--acc);color:var(--bandink);border-color:var(--acc)}
+header .btn{background:transparent;color:var(--bandink);border-color:#3f6b61}
+.roles{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:14px;margin-top:20px}
+.role{text-align:left;background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:18px;cursor:pointer;font:inherit;color:inherit;display:flex;flex-direction:column;gap:8px;min-height:44px}
+.role:hover{border-color:var(--acc)}
+.role ul{margin:0;padding-left:18px;color:var(--mut);font-size:14px}
+.role .go{margin-top:auto;font-weight:600;color:var(--acc)}
+:root[data-theme=dark] .role .go{color:#8fd1bd}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .role .go{color:#8fd1bd}}
+.recon{background:var(--paper);border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.rhead,.rrow{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr) 34px minmax(0,1fr) 34px minmax(0,1.2fr);align-items:center;gap:6px;padding:10px 14px}
+.rhead{font-size:13px;color:var(--mut);border-bottom:1px solid var(--line)}
+.rrow{border-bottom:1px solid var(--line)}.rrow:last-child{border:0}
+.rrow .lab{font-weight:600;font-size:14px}
+.v{font-weight:600;white-space:nowrap}.v small{display:block;font-weight:400;font-size:12px;color:var(--mut);white-space:normal}
+.tick{width:26px;height:26px;border-radius:50%;display:grid;place-items:center;font-weight:700;font-size:14px}
+.tick.ok{background:var(--grnbg);color:var(--grn)}.tick.bad{background:var(--redbg);color:var(--red)}.tick.mid{background:var(--ambbg);color:var(--amb)}.tick.na{color:var(--mut)}
+@media(max-width:640px){.rhead{display:none}.rrow{grid-template-columns:1fr auto;row-gap:4px}.rrow .lab{grid-column:1/-1}.rrow .v::before{content:attr(data-l);display:block;font-weight:400;font-size:12px;color:var(--mut)}}
+.chip{display:inline-flex;align-items:center;gap:6px;font-size:13px;font-weight:600;padding:3px 10px;border-radius:99px;white-space:nowrap}
+.chip.merah{background:var(--redbg);color:var(--red)}.chip.kuning{background:var(--ambbg);color:var(--amb)}.chip.hijau{background:var(--grnbg);color:var(--grn)}.chip.abu{background:var(--line);color:var(--mut)}
+.score{display:flex;flex-wrap:wrap;gap:18px;align-items:flex-end;margin:16px 0 8px}
+.score .big{font:700 clamp(34px,6vw,54px)/1 "IBM Plex Sans Condensed",sans-serif;color:var(--red)}
+.meter{display:flex;height:12px;border-radius:6px;overflow:hidden;width:min(320px,100%);background:var(--line)}
+.meter i{display:block}
+.grid2{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:18px}
+.card{background:var(--paper);border:1px solid var(--line);border-radius:12px;padding:16px}
+details.chk{background:var(--paper);border:1px solid var(--line);border-radius:10px;margin-bottom:10px}
+details.chk summary{list-style:none;cursor:pointer;padding:14px 16px;display:grid;grid-template-columns:30px minmax(0,1fr) auto;gap:10px;align-items:center;min-height:44px}
+details.chk summary::-webkit-details-marker{display:none}
+details.chk .body{padding:0 16px 16px 56px;font-size:15px}
+details.chk dl{display:grid;grid-template-columns:9em minmax(0,1fr);gap:4px 12px;margin:8px 0}
+details.chk dt{color:var(--mut);font-size:13px}details.chk dd{margin:0}
+@media(max-width:600px){details.chk .body{padding-left:16px}details.chk dl{grid-template-columns:1fr}}
+.num{font:700 15px "IBM Plex Sans Condensed",sans-serif;color:var(--mut)}
+table{width:100%;border-collapse:collapse;font-size:14px}
+th,td{text-align:left;padding:9px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{font-size:13px;color:var(--mut);font-weight:500}
+td.r,th.r{text-align:right;white-space:nowrap}
+.scroll{overflow-x:auto}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px;border-bottom:1px solid var(--line)}.stack td{display:flow-root;border:0;padding:3px 0;padding-inline-start:8em;text-align:start}.stack td.r{text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--mut);font-size:12px}.stack td:empty{display:none}.stack .chip{white-space:normal}}
+label.row{display:flex;gap:10px;align-items:flex-start;padding:10px 0;border-bottom:1px solid var(--line);cursor:pointer}
+label.row input{width:20px;height:20px;margin-top:2px;flex:none}
+input[type=number],input[type=text]{font:16px inherit;font-family:inherit;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:100%;min-height:44px}
+.out{font:700 clamp(22px,3.4vw,30px)/1.15 "IBM Plex Sans Condensed",sans-serif;margin:10px 0 4px}
+.q{display:grid;grid-template-columns:44px minmax(0,1fr);gap:14px;padding:16px 0;border-bottom:1px solid var(--line)}
+.light{width:40px;height:40px;border-radius:50%;display:grid;place-items:center;font-weight:700;color:#fff}
+.light.merah{background:var(--red)}.light.kuning{background:var(--amb)}.light.hijau{background:var(--grn)}
+nav.sw{display:flex;flex-wrap:wrap;gap:8px}
+.hidden{display:none!important}
+input[type=checkbox],input[type=radio]{accent-color:var(--acc)}
+.logo{width:40px;height:40px;flex:none}
+.brand .who{display:flex;align-items:center;gap:12px}
+.brand .who .logo{color:#ffffff}
+.badge{font-size:13px;padding:4px 10px;border-radius:99px;background:#1d5a4d;color:#eef4f1;white-space:nowrap}
+#v-masuk{min-height:100svh;background:var(--band);display:grid;place-items:center;padding:24px 16px}
+.login{width:min(440px,100%);background:var(--paper);color:var(--ink);border-radius:16px;padding:clamp(22px,4vw,34px);box-shadow:0 18px 50px rgba(0,0,0,.25)}
+.login .head{display:flex;align-items:center;gap:12px;margin-bottom:6px}
+.login .head .logo{width:48px;height:48px;color:var(--acc)}
+:root[data-theme=dark] .login .head .logo{color:#8fd1bd}
+@media (prefers-color-scheme:dark){:root:not([data-theme=light]) .login .head .logo{color:#8fd1bd}}
+.login .head b{font:700 26px "IBM Plex Sans Condensed",sans-serif;letter-spacing:.02em}
+.login .head span{display:block;font-size:13px;color:var(--mut)}
+fieldset{border:0;padding:0;margin:18px 0 6px}
+legend{font-weight:600;font-size:14px;margin-bottom:8px}
+.opt{display:flex;gap:12px;align-items:flex-start;padding:12px;border:1px solid var(--line);border-radius:10px;margin-bottom:8px;cursor:pointer;min-height:44px}
+.opt:has(input:checked){border-color:var(--acc);background:var(--grnbg)}
+.opt input{width:20px;height:20px;margin-top:2px;flex:none;accent-color:var(--acc)}
+.opt b{display:block;font-size:15px}.opt small{color:var(--mut);font-size:13px}
+.fld{display:block;margin-top:12px;font-size:14px;font-weight:500}
+.fld input{margin-top:4px}
+input[type=email],input[type=password]{font:16px inherit;font-family:inherit;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:100%;min-height:44px}
+.login .btn.pri{width:100%;margin-top:18px;font-weight:600}
+.login .err{color:var(--red);font-size:13px;min-height:18px;margin-top:6px}
+footer{border-top:1px solid var(--line)}
+.src li{margin-bottom:6px}
+.empty{border:1px dashed var(--line);border-radius:10px;padding:16px;color:var(--mut)}
+@media(prefers-reduced-motion:no-preference){.view{animation:in .25s ease-out}@keyframes in{from{opacity:0;transform:translateY(6px)}}}
+.tabs{display:flex;gap:6px;flex-wrap:wrap;margin:18px 0 0}
+.tabs button{font:500 14px inherit;font-family:inherit;min-height:40px;padding:8px 14px;border-radius:99px;border:1px solid var(--line);background:var(--paper);color:var(--ink);cursor:pointer}
+.tabs button[aria-pressed=true]{background:var(--acc);color:var(--bandink);border-color:var(--acc)}
+.cellbtn{all:unset;cursor:pointer;display:block;border-radius:6px;padding:2px 4px;margin:-2px -4px}
+.cellbtn:hover,.cellbtn:focus-visible{background:var(--grnbg);outline:2px solid var(--acc);outline-offset:0}
+.scan{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.3fr);gap:18px;align-items:start}
+@media(max-width:760px){.scan{grid-template-columns:1fr}}
+.steps{list-style:none;margin:10px 0 0;padding:0}
+.steps li{display:grid;grid-template-columns:28px minmax(0,1fr);gap:10px;padding:8px 0;color:var(--mut)}
+.steps li i{width:24px;height:24px;border-radius:50%;border:2px solid var(--line);display:grid;place-items:center;font-style:normal;font-size:12px;font-weight:700}
+.steps li.run{color:var(--ink)}.steps li.run i{border-color:var(--amb);color:var(--amb)}
+.steps li.ok{color:var(--ink)}.steps li.ok i{border-color:var(--grn);background:var(--grn);color:#fff}
+.steps small{display:block;font-size:13px;color:var(--mut)}
+.bar2{height:8px;border-radius:4px;background:var(--line);overflow:hidden;margin-top:8px}.bar2 i{display:block;height:100%;width:0;background:var(--acc);transition:width .3s}
+.dim{opacity:.35;pointer-events:none;transition:opacity .2s}
+.slider{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.slider input[type=range]{flex:1;min-width:180px;accent-color:var(--acc);height:44px}
+.slider output{font:700 26px "IBM Plex Sans Condensed",sans-serif;min-width:3.2em}
+.task{padding:12px 0;border-bottom:1px solid var(--line)}
+.task .top{display:flex;gap:10px;align-items:flex-start;cursor:pointer}
+.task .top input{width:20px;height:20px;margin-top:2px;flex:none}
+.task .meta{display:grid;grid-template-columns:minmax(0,1fr) 150px;gap:8px;margin:8px 0 0 30px}
+@media(max-width:520px){.task .meta{grid-template-columns:1fr;margin-left:0}}
+select{font:16px inherit;font-family:inherit;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);min-height:44px;width:100%}
+.sheet{position:fixed;inset:auto 0 0 auto;width:min(420px,100%);max-height:85svh;overflow:auto;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:16px 16px 0 0;box-shadow:0 -10px 40px rgba(0,0,0,.25);padding:20px;z-index:20}
+@media(min-width:760px){.sheet{inset:80px 20px auto auto;border-radius:16px}}
+.sheet .x{float:right}
+.sheet .big2{font:700 28px "IBM Plex Sans Condensed",sans-serif;margin:6px 0}
+.form{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:10px 14px}
+.form label{font-size:13px;color:var(--mut)}
+.form label input{margin-top:4px}
+.form .cb{display:flex;gap:8px;align-items:center;color:var(--ink);font-size:14px;min-height:44px}
+.form .cb input{width:20px;height:20px}
+.res{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px;margin-top:14px}
+.res div{border:1px solid var(--line);border-radius:10px;padding:10px}
+.res b{display:block;font-size:13px;margin-bottom:6px}
+.fil{display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:10px 0}
+.fil select{width:auto}
+tr.click{cursor:pointer}tr.click:hover td{background:var(--grnbg)}
+tr.det td{background:var(--bg);font-size:13px}
+.tl{display:flex;gap:12px;overflow-x:auto;scroll-snap-type:x mandatory;padding:6px 2px 12px}
+.tl button{all:unset;scroll-snap-align:start;flex:0 0 170px;cursor:pointer;border:1px solid var(--line);border-radius:10px;padding:12px;background:var(--paper);position:relative}
+.tl button::before{content:"";position:absolute;top:-1px;left:12px;right:12px;height:3px;background:var(--line);border-radius:0 0 3px 3px}
+.tl button.on{border-color:var(--acc)}.tl button.on::before{background:var(--acc)}
+.tl button.red::before{background:var(--red)}
+.tl b{display:block;font-size:13px;color:var(--mut)}.tl span{font-size:14px;font-weight:600}
+.tl button:focus-visible{outline:3px solid var(--amb)}
+.tlnav{display:flex;gap:8px;justify-content:flex-end}
+.bars .brow{display:grid;grid-template-columns:130px minmax(0,1fr) 96px;gap:10px;align-items:center;margin:10px 0}
+.bars .track{height:28px;background:var(--line);border-radius:6px;overflow:hidden;display:flex}
+.bars .track i{display:block;height:100%;transition:width .4s}
+.bars .val{text-align:right;font-weight:600;white-space:nowrap}
+@media(max-width:520px){.bars .brow{grid-template-columns:1fr auto}.bars .track{grid-column:1/-1;grid-row:2}}
+.legend{display:flex;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--mut)}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:6px;vertical-align:-1px}
+.term{all:unset;cursor:pointer;border-bottom:1.5px dotted currentColor;font-weight:500}
+.term:focus-visible{outline:2px solid var(--amb)}
+.pop{position:absolute;z-index:30;max-width:300px;background:var(--ink);color:var(--bg);padding:10px 12px;border-radius:8px;font-size:14px;line-height:1.45;box-shadow:0 8px 24px rgba(0,0,0,.25)}
+ol.qlist li{margin-bottom:8px}
+@media(prefers-reduced-motion:reduce){.bar2 i,.bars .track i{transition:none}}
+input[type=month]{font:16px inherit;font-family:inherit;padding:10px;border:1px solid var(--line);border-radius:8px;background:var(--bg);color:var(--ink);width:100%;min-height:44px}
+input[readonly]{background:var(--grnbg);cursor:default}
+.hrow{display:flex;flex-wrap:wrap;gap:10px 18px;align-items:center;justify-content:space-between;margin-top:12px}
+header nav.sw a{display:inline-flex;align-items:center;min-height:40px;padding:6px 14px;border-radius:99px;border:1px solid #3f6b61;color:var(--bandink);text-decoration:none;font-size:14px;font-weight:500}
+header nav.sw a:hover{border-color:#8fd1bd}
+header nav.sw a[aria-current]{background:var(--bandink);color:#0f3d34;border-color:var(--bandink);font-weight:600}
+header a:focus-visible,header .lnk:focus-visible{outline:3px solid #f0b14a;outline-offset:2px}
+.demo{margin:0;font-size:13px;color:#c9d8d2}
+.demo b{color:#fff}
+.lnk{all:unset;cursor:pointer;text-decoration:underline;text-underline-offset:2px;color:inherit}
+.lnk:focus-visible{outline:2px solid var(--amb);outline-offset:2px}
+.callout{margin:14px 0 0;padding:10px 14px;border-left:4px solid var(--amb);background:var(--ambbg);border-radius:0 8px 8px 0;font-size:14px;max-width:72ch}
+.six{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:6px;margin-top:14px;max-width:820px}
+@media(max-width:640px){.six{grid-template-columns:repeat(3,minmax(0,1fr))}}
+.sixc{all:unset;box-sizing:border-box;cursor:pointer;display:flex;flex-direction:column;gap:2px;padding:8px 10px;border-radius:8px;border:1px solid var(--line);border-left-width:5px;background:var(--paper);min-height:52px;color:var(--ink)}
+.sixc b{font:700 15px "IBM Plex Sans Condensed","IBM Plex Sans",sans-serif}
+.sixc span{font-size:12px;color:var(--mut);line-height:1.2}
+.sixc.merah{border-left-color:var(--red);background:var(--redbg)}
+.sixc.kuning{border-left-color:var(--amb);background:var(--ambbg)}
+.sixc.hijau{border-left-color:var(--grn);background:var(--grnbg)}
+.sixc:focus-visible{outline:3px solid var(--amb);outline-offset:2px}
+table.sens{font-size:13px;margin-top:10px}
+table.sens tr.on td{font-weight:700;background:var(--grnbg)}
+.tagrow{display:flex;gap:10px;align-items:center;margin-top:14px;flex-wrap:wrap}
+.legrow{display:flex;flex-wrap:wrap;gap:8px 18px;align-items:center;margin:12px 0 0;font-size:13px;color:var(--mut)}
+.legrow>span{white-space:nowrap}
+.sheet ul{margin:0 0 10px;padding-left:18px}
+.sm{display:none}
+.tgl{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:44px;min-width:44px;padding:8px 14px;border-radius:99px;border:1px solid #3f6b61;background:transparent;color:#eef4f1;font:inherit;font-size:14px;font-weight:500;cursor:pointer}
+.tgl:hover{border-color:#8fd1bd}
+.tgl:focus-visible{outline:3px solid #f0b14a;outline-offset:2px}
+.tgl[aria-pressed=true]{background:#eef4f1;color:#0f3d34;border-color:#eef4f1;font-weight:600}
+.tgl svg{flex:none}
+.tgl-float{position:fixed;top:12px;right:12px;z-index:5;background:rgba(15,61,52,.6)}
+.tgl-float[aria-pressed=true]{background:#eef4f1}
+header .brand .who{gap:10px}
+@media(max-width:560px){#v-masuk{padding-top:68px}}
+.chip.abu{color:var(--ink)}
+@media(max-width:560px){.lg{display:none}.sm{display:inline}header.top .brand span{display:none}header.top{padding-block:12px!important}.hrow{margin-top:10px;gap:8px 12px}header nav.sw{flex-wrap:nowrap}header nav.sw a{padding:6px 12px}.tgl{padding:8px}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<header class="top band hidden" id="hdr" style="padding-block:14px">
+  <div class="wrap brand">
+    <div class="who"><svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="11" fill="currentColor" opacity=".14"/><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M24 9v29M15 38h18M10 16h28"/><circle cx="24" cy="12" r="2.2" fill="currentColor" stroke="none"/><path d="M10 16l-5 11h10zM38 16l-5 11h10z"/><path d="M5 27a5 3 0 0 0 10 0M33 27a5 3 0 0 0 10 0"/></g></svg><div><b>SELARAS</b> <span>Rekonsiliasi prospektus, LRPD, dan laporan keuangan</span></div></div>
+    <div class="who"><button class="tgl" type="button" data-theme-toggle aria-pressed="false" aria-label="Mode gelap"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><span class="lg">Mode gelap</span></button><a class="btn" href="#masuk" id="logout">Keluar</a></div>
+  </div>
+  <div class="wrap hrow">
+    <nav class="sw" id="swRole" aria-label="Ganti peran"><a href="#auditor" data-r="auditor"><span class="lg">Auditor dan komite audit</span><span class="sm">Auditor</span></a><a href="#regulator" data-r="regulator">Regulator</a><a href="#investor" data-r="investor">Investor</a></nav>
+    <p class="demo"><b>Mode demo</b><span class="lg"> · uji retrospektif dengan data publik POSA, bukan penilaian atas emiten</span><span class="sm"> · data publik POSA</span> · <button class="lnk" type="button" data-about><span class="lg">Apa yang nyata, apa yang simulasi</span><span class="sm">Apa yang simulasi?</span></button></p>
+  </div>
+</header>
+
+<main>
+<!-- MASUK -->
+<section id="v-masuk" class="view">
+  <button class="tgl tgl-float" type="button" data-theme-toggle aria-pressed="false" aria-label="Mode gelap"><svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 12.8A9 9 0 1 1 11.2 3a7 7 0 0 0 9.8 9.8z"/></svg><span class="lg">Mode gelap</span></button>
+  <form class="login" id="loginForm" novalidate>
+    <div class="head"><svg class="logo" viewBox="0 0 48 48" aria-hidden="true"><rect width="48" height="48" rx="11" fill="currentColor" opacity=".14"/><g fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M24 9v29M15 38h18M10 16h28"/><circle cx="24" cy="12" r="2.2" fill="currentColor" stroke="none"/><path d="M10 16l-5 11h10zM38 16l-5 11h10z"/><path d="M5 27a5 3 0 0 0 10 0M33 27a5 3 0 0 0 10 0"/></g></svg><div><b>SELARAS</b><span>Rekonsiliasi dana hasil IPO</span></div></div>
+    <p style="margin:6px 0 0">Masuk ke ruang kerja sesuai peran Anda.</p>
+    <fieldset>
+      <legend>Masuk sebagai</legend>
+      <label class="opt"><input type="radio" name="role" value="auditor" checked><span><b>Auditor dan komite audit</b><small>Enam pemeriksaan, kertas kerja, mutasi rekening</small></span></label>
+      <label class="opt"><input type="radio" name="role" value="regulator"><span><b>Regulator</b><small>Antrean pengawasan dan ambang perubahan dana</small></span></label>
+      <label class="opt"><input type="radio" name="role" value="investor"><span><b>Investor</b><small>Ringkasan bahasa awam dari data publik</small></span></label>
+    </fieldset>
+    <div class="tagrow"><span class="chip abu">Akses demo</span><span class="note">Akun terisi otomatis sesuai peran. Tidak ada akun sungguhan.</span></div>
+    <label class="fld">Email<input type="email" id="email" autocomplete="off" readonly></label>
+    <label class="fld">Kata sandi<input type="password" id="pass" autocomplete="off" readonly></label>
+    <div class="err" id="err" role="alert"></div>
+    <button class="btn pri" type="submit">Masuk</button>
+    <p class="note" style="margin:12px 0 0">Tidak ada data yang dikirim ke server. Kertas kerja hanya tersimpan di peramban ini. Uji retrospektif dengan data publik PT Bliss Properti Indonesia Tbk (POSA).</p>
+  </form>
+</section>
+
+<!-- AUDITOR -->
+<section id="v-auditor" class="view band hidden"><div class="wrap">
+  <p class="note">Auditor dan komite audit · POSA · LRPD Juni 2026 dan LK interim 31 Maret 2023</p>
+  <h1 id="audTitle">Lima dari enam pemeriksaan menyala merah</h1>
+  <div class="score"><div><div class="big" id="audRisk">Prioritas tinggi</div><div class="note">Prioritas uji lanjut dari enam pemeriksaan berbasis pasal. Bukan penilaian pelanggaran.</div></div><div style="flex:1;min-width:220px"><div class="meter" id="meter"></div><div class="note" id="meterTxt" style="margin-top:6px"></div></div></div>
+  <div class="six" id="six" role="group" aria-label="Ringkasan enam pemeriksaan"></div>
+  <p class="callout" id="gapNote"></p>
+  <div class="legrow"><span><span class="chip merah">Merah</span> melewati ambang</span><span><span class="chip kuning">Kuning</span> perlu dicermati</span><span><span class="chip hijau">Hijau</span> cocok</span></div>
+  <p class="note" style="margin:6px 0 0">Merah berarti perlu penjelasan emiten, bukan temuan pelanggaran.</p>
+
+  <div class="scan" style="margin-top:18px">
+    <div class="card"><h3>Pemindaian dokumen</h3>
+      <p class="note" style="margin:4px 0 0"><span class="chip abu">Simulasi</span> Pemindaian pada demo ini hanya memperagakan alur. Angka POSA sudah diekstraksi dan dicek manual dari PDF. Ekstraksi otomatis penuh direncanakan pada tahap 2027.</p>
+      <ol class="steps" id="steps"></ol>
+      <div class="bar2"><i id="scanBar"></i></div>
+      <button class="btn pri" id="scanBtn" style="margin-top:12px;width:100%">Jalankan pemindaian</button>
+    </div>
+    <div class="card"><h3>Ambang dan kepekaan</h3>
+      <p class="note" style="margin:4px 0 8px">Geser untuk melihat bagaimana status tiap pemeriksaan berubah. Bawaan 10%, sejalan dengan ambang perubahan dana di Pasal 16. Ambang ini belum diuji pada banyak emiten.</p>
+      <div class="slider"><input type="range" id="thr" min="1" max="50" step="1" value="10" aria-label="Ambang materialitas"><output id="thrOut">10%</output></div>
+      <p class="note" style="margin:8px 0 0">Ambang cadangan rugi atas uang muka (Pemeriksaan 3)</p>
+      <div class="slider"><input type="range" id="thrC" min="10" max="90" step="5" value="50" aria-label="Ambang cadangan rugi"><output id="thrCOut">50%</output></div>
+      <p class="note" id="thrNote" style="margin:6px 0 0"></p>
+      <div class="scroll"><table class="sens" id="sens"></table></div>
+      <p class="note" id="sensNote" style="margin:8px 0 0"></p>
+    </div>
+  </div>
+
+  <div id="audResults">
+  <h2 style="margin:26px 0 4px">Rekonsiliasi tiga dokumen</h2>
+  <p class="note" style="margin:0 0 10px">Ketuk angka mana pun untuk melihat asal dan hitungannya.</p>
+  <div id="recon-aud"></div>
+  <h2 style="margin:28px 0 10px">Enam pemeriksaan</h2>
+  <div id="checks"></div>
+  </div>
+
+  <div class="grid2" style="margin-top:22px">
+    <div class="card"><h3>Kertas kerja uji lanjutan</h3><p class="note" id="prog"></p><div id="tasks"></div><button class="btn" id="copy" style="margin-top:12px">Salin kertas kerja</button> <span class="note" id="copied" role="status"></span></div>
+    <div class="card"><h3>Angka hasil ekstraksi</h3><p class="note">Pada demo ini angka diisi dari ekstraksi manual. Pada penerapan, AI hanya membaca angka dari PDF dan manusia yang mencocokkan. Centang setelah Anda mencocokkan dengan dokumen sumber.</p><p class="note" id="extProg"></p><div class="scroll"><table class="stack"><thead><tr><th>Pos</th><th class="r">Nilai (Rp)</th><th>Lokasi</th><th>Cek</th></tr></thead><tbody id="ext"></tbody></table></div></div>
+  </div>
+  <div class="card" style="margin-top:18px"><h3>Mutasi rekening khusus (akses berwenang)</h3>
+    <div class="empty" id="mutEmpty">Mutasi rekening POSA tidak tersedia di data publik. Pasal 21 ayat (2) POJK 40/2025 mewajibkan mutasi dilampirkan ke OJK bersama LRPD. Pengguna berwenang dapat memuat berkas CSV berkolom <b>tanggal, keterangan, debit</b>. SELARAS akan menandai transaksi ke pihak yang disebut dalam laporan keuangan.</div>
+    <input type="file" id="mutFile" accept=".csv,text/csv" style="margin-top:12px">
+    <div id="mutOut"></div>
+  </div>
+</div></section>
+
+<!-- REGULATOR -->
+<section id="v-regulator" class="view band hidden"><div class="wrap">
+  <p class="note">Regulator · pengawasan dana hasil penawaran umum</p>
+  <h1 id="regTitle">Satu emiten sudah dipindai, tiga kasus bersanksi menunggu data</h1>
+
+  <h2 style="margin:24px 0 6px">Antrean pengawasan</h2>
+  <div class="fil">
+    <span class="note">Tampilkan</span>
+    <div class="tabs" id="qFilter" style="margin:0"><button aria-pressed="true" data-f="semua">Semua</button><button aria-pressed="false" data-f="dipindai">Sudah dipindai</button><button aria-pressed="false" data-f="belum">Belum dipindai</button></div>
+    <select id="qPola" aria-label="Pola temuan"><option value="">Semua pola</option><option value="aset">Aset tanpa bukti atau manfaat</option><option value="um">Uang muka</option><option value="rpt">Transaksi material atau pihak berelasi</option></select>
+  </div>
+  <div class="card scroll"><table class="stack"><thead><tr><th>Emiten</th><th>Status SELARAS</th><th>Temuan OJK 2026</th><th>Pemeriksaan terkait</th></tr></thead><tbody id="queue"></tbody></table><p class="note" style="margin:8px 0 0">Ketuk baris untuk melihat rincian. Urutan: emiten yang sudah dipindai lebih dulu, menurut jumlah pemeriksaan merah.</p></div>
+  <div class="card" style="margin-top:12px"><h3>Sebaran hasil uji</h3><div id="sumOut" class="scroll"></div><button class="btn" id="sumCopy" style="margin-top:10px">Salin tabel hasil uji</button> <span class="note" id="sumMsg" role="status"></span></div>
+
+  <h2 style="margin:28px 0 6px">Uji emiten lain</h2>
+  <p class="note" style="margin:0 0 10px">Ketik angka dari LRPD dan laporan keuangan emiten mana pun, dalam miliar rupiah. Pakai laporan keuangan yang tanggalnya sedekat mungkin dengan LRPD. Enam pemeriksaan dihitung langsung di perangkat Anda.</p>
+  <div class="card">
+    <form class="form" id="uji" novalidate>
+      <label>Kode emiten<input type="text" id="u_kode" maxlength="6"></label>
+      <label>Tahun IPO efektif<input type="number" id="u_thn" min="2000" max="2026" step="1"></label>
+      <label>Periode LRPD<input type="month" id="u_lrpd"></label>
+      <label>Periode laporan keuangan<input type="month" id="u_lk"></label>
+      <label>Hasil bersih IPO<input type="number" id="u_bersih" step="0.01" min="0"></label>
+      <label>Total rencana di LRPD<input type="number" id="u_rencana" step="0.01" min="0"></label>
+      <label>Rencana modal kerja<input type="number" id="u_mkR" step="0.01" min="0"></label>
+      <label>Realisasi modal kerja<input type="number" id="u_mkA" step="0.01" min="0"></label>
+      <label>Rencana belanja modal<input type="number" id="u_bmR" step="0.01" min="0"></label>
+      <label>Realisasi belanja modal<input type="number" id="u_bmA" step="0.01" min="0"></label>
+      <label>Sisa dana di LRPD<input type="number" id="u_sisa" step="0.01" min="0"></label>
+      <label>Bunga sisa dana (%)<input type="number" id="u_bunga" step="0.01" min="0"></label>
+      <label>Kas dan setara kas di LK<input type="number" id="u_kas" step="0.01" min="0"></label>
+      <label>Penempatan di pihak berelasi menurut LK<input type="number" id="u_kasRel" step="0.01" min="0"></label>
+      <label>Uang muka dari dana IPO<input type="number" id="u_um" step="0.01" min="0"></label>
+      <label>Cadangan rugi uang muka<input type="number" id="u_cad" step="0.01" min="0"></label>
+      <label>Piutang pihak berelasi<input type="number" id="u_piu" step="0.01" min="0"></label>
+      <label class="cb"><input type="checkbox" id="u_afil">Sisa dana di pihak afiliasi</label>
+      <label class="cb"><input type="checkbox" id="u_ubah">Perubahan penggunaan dana diumumkan</label>
+    </form>
+    <div style="display:flex;flex-wrap:wrap;gap:8px;margin-top:12px"><button class="btn" id="uPosa">Isi contoh POSA</button><button class="btn" id="uFikA">Contoh fiktif: lolos</button><button class="btn" id="uFikB">Contoh fiktif: campuran</button><button class="btn" id="uClear">Kosongkan</button><button class="btn pri" id="uAdd">Tambahkan ke antrean</button></div>
+    <p class="note" style="margin:8px 0 0">Contoh fiktif hanya memperlihatkan cara kerja alat dan bukan emiten nyata. Uji kontrol di naskah memakai data LRPD dan laporan keuangan emiten sebenarnya.</p>
+    <div id="uOut" role="status"></div>
+  </div>
+
+  <h2 style="margin:28px 0 6px">Linimasa kasus POSA</h2>
+  <div class="tlnav"><button class="btn" id="tlPrev" aria-label="Sebelumnya">‹</button><button class="btn" id="tlNext" aria-label="Berikutnya">›</button></div>
+  <div class="tl" id="tl"></div>
+  <div class="card" id="tlCard" style="margin-top:6px"></div>
+
+  <div style="margin-top:22px;max-width:640px">
+    <div class="card"><h3>Ambang perubahan penggunaan dana</h3><p class="note">Pasal 16 dan 17 POJK 40/2025. Isi nilai dalam miliar rupiah.</p>
+      <div class="grid2" style="gap:10px"><label>Total penawaran umum<input type="number" id="tpu" value="255" step="0.01" min="0"></label><label>Nilai perubahan<input type="number" id="chg" value="20" step="0.01" min="0"></label></div>
+      <div class="out" id="chgOut"></div><div class="note" id="chgNote"></div>
+      <button class="btn" id="addChg" style="margin-top:10px">Catat sebagai perubahan</button> <button class="btn" id="clrChg">Hapus catatan</button>
+      <div id="cum" style="margin-top:12px"></div>
+    </div>
+  </div>
+  <h2 style="margin:28px 0 10px">Rekonsiliasi POSA</h2><div id="recon-reg"></div>
+</div></section>
+
+<!-- INVESTOR -->
+<section id="v-investor" class="view band hidden"><div class="wrap">
+  <p class="note">Investor · data publik saja</p>
+  <h1>Dana IPO POSA perlu dicek lebih lanjut</h1>
+  <p style="max-width:64ch">Jawaban di bawah diambil dari <button class="term" data-t="lrpd">LRPD</button> dan laporan keuangan yang diumumkan emiten. Warna merah berarti angka di dua dokumen tidak cocok dan perlu penjelasan, bukan bukti kecurangan. Kedua dokumen berbeda periode (LRPD Juni 2026, laporan keuangan Maret 2023), jadi selisih adalah bahan pertanyaan. Ketuk kata bergaris titik untuk melihat artinya.</p>
+
+  <h2 style="margin:22px 0 6px">Janji dan kenyataan</h2>
+  <div class="tabs" id="barTabs"><button aria-pressed="true" data-b="mk">Modal kerja</button><button aria-pressed="false" data-b="bm">Belanja modal</button><button aria-pressed="false" data-b="sisa">Sisa dana</button></div>
+  <div class="card bars" style="margin-top:12px"><div id="bars"></div><div class="legend" id="barLeg"></div><p class="note" id="barNote" style="margin:8px 0 0"></p></div>
+
+  <h2 style="margin:28px 0 6px">Empat pertanyaan</h2>
+  <div class="card" id="qs"></div>
+  <h2 style="margin:28px 0 6px">Angka di balik jawaban</h2><p class="note" style="margin:0 0 10px">Ketuk angka untuk melihat asal dan hitungannya.</p><div id="recon-inv"></div>
+
+  <h2 style="margin:28px 0 6px">Siapkan pertanyaan untuk RUPS</h2>
+  <p class="note" style="margin:0 0 10px">Pilih yang Anda khawatirkan. <button class="term" data-t="rups">RUPS</button> tahunan wajib membahas realisasi dana menurut Pasal 13 POJK 40/2025.</p>
+  <div class="card">
+    <div id="rupsOpt"></div>
+    <ol class="qlist" id="rupsList"></ol>
+    <button class="btn" id="rupsCopy">Salin pertanyaan</button> <span class="note" id="rupsMsg" role="status"></span>
+  </div>
+</div></section>
+</main>
+
+<div class="sheet hidden" id="sheet" role="dialog" aria-modal="false" aria-labelledby="shT"><button class="btn x" id="shX">Tutup</button><div id="shBody"></div></div>
+<div class="pop hidden" id="pop" role="tooltip"></div>
+
+<footer class="band"><div class="wrap">
+  <h3>Sumber data</h3>
+  <ol class="src note" id="src"></ol>
+  <p class="note">Prototipe untuk esai INESCO ACC OF UMP 2026. Uji retrospektif dengan data publik. Nama orang tidak ditampilkan. Status merah berarti perlu penjelasan dan uji lanjut, bukan temuan pelanggaran. Ekstraksi AI disimulasikan pada demo ini. <button class="lnk" type="button" data-about>Apa yang nyata, apa yang simulasi</button></p>
+</div></footer>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const esc=v=>String(v).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const RM=matchMedia('(prefers-reduced-motion: reduce)').matches;
+const D={kode:'POSA',thn:2019.33,bersih:249486510000,rencana:249508510000,mkR:197111722900,mkA:168457646906,bmR:52396787100,bmA:39826786568,sisa:41202076526,bunga:0,afil:true,ubah:false,kas:12834569371,kasRel:0,lrpdTgl:'2026-06',lkTgl:'2023-03',um:116888271411,cad:81562635307,piu:31659381216};
+const NOW=2026.5;
+const nf=(x,d=2)=>x.toLocaleString('id-ID',{minimumFractionDigits:d,maximumFractionDigits:d});
+const M=x=>nf(x/1e9);
+const RP=x=>Math.abs(x)<1e9?'Rp'+nf(Math.abs(x)/1e6,0)+' juta':'Rp'+M(Math.abs(x))+' miliar';
+const P=x=>nf((isFinite(x)?x:0)*100,1)+'%';
+const SRC=[
+ ['LRPD POSA Juni 2026, No. 068/CORP/POSA-BPI/VII/2026','https://indopremier.com/xdir/product/f/aireport_2026_07_13/POSA/aireport_20260713_posa_laporan_penggunaan_dana_hasil_penawaran_umum_32111194.pdf'],
+ ['Laporan keuangan konsolidasian interim POSA 31 Maret 2023','https://indopremier.com/xdir/news/LAPORAN%20KEUANGAN/q1_2023/POSA_Q1_2023.pdf'],
+ ['Siaran Pers OJK SP 56/GKPB/OJK/III/2026 (POSA)','https://ojk.go.id/id/berita-dan-kegiatan/siaran-pers/Pages/OJK-Tetapkan-Sanksi-Atas-Pelanggaran-Pasar-Modal.aspx'],
+ ['POJK Nomor 40 Tahun 2025 tentang Penggunaan Dana Hasil Penawaran Umum','https://www.peraturan.go.id/filespengundangan/peraturan-ojk-no-40-tahun-2025.pdf'],
+ ['Siaran Pers OJK SP 32/GKPB/OJK/II/2026 (REAL dan PIPA)','https://ojk.go.id/id/berita-dan-kegiatan/siaran-pers/Pages/Sanksi-PM-RAI-dan-MML.aspx'],
+ ['Siaran Pers OJK SP 42 (IPPE)','https://ojk.go.id/id/berita-dan-kegiatan/siaran-pers/Pages/OJK-Tetapkan-Sanksi-Pelanggaran-Pasar-Modal-PT-IPPE,-Pihak-Terkait-Kasus-PT-TDPM,-dan-Pihak-Terkait-Lainnya.aspx']];
+const link=i=>`<a href="${SRC[i][1]}">${esc(SRC[i][0])}</a>`;
+
+/* ---------- mesin enam pemeriksaan ---------- */
+const META=[
+ {t:'Deviasi realisasi terhadap rencana',p:'Pasal 16 dan 17',u:'Minta rekonsiliasi rencana per pos dengan prospektus.',src:[0]},
+ {t:'Uang muka yang bersumber dari dana IPO',p:'Pasal 10 (pola, bukan pelanggaran untuk IPO lama)',u:'Konfirmasi saldo uang muka ke vendor dan minta kontrak jasanya.',src:[1,2]},
+ {t:'Realisasi LRPD terhadap pos laporan keuangan',p:'Penjelasan Pasal 2: realisasi berarti barang, jasa, atau aset diperoleh',u:'Uji keberadaan dan penilaian uang muka. Telusuri bukti jasa yang diterima.',src:[0,1]},
+ {t:'Sisa dana terhadap pencatatan di laporan keuangan',p:'Pasal 6, Pasal 13 ayat (4), Pasal 22',u:'Minta rekening koran dan konfirmasi pihak yang menerima penempatan, lalu cocokkan dengan catatan pihak berelasi.',src:[0,1]},
+ {t:'Pihak berelasi dan pengendali',p:'Pasal 6 ayat (1) huruf g, POJK 17/2020',u:'Telusuri aliran rekening IPO ke pihak berelasi melalui mutasi.',src:[0,1]},
+ {t:'Target waktu dan dana mengendap',p:'Pasal 6 ayat (1) huruf h, Pasal 12',u:'Minta target waktu realisasi baru dan alasan tertulis.',src:[0]}];
+const evaluate=(x,t,tc=0.5)=>{
+ const r=[];const real=x.mkA+x.bmA;
+ const diff=x.rencana-x.bersih,dMK=x.mkR?1-x.mkA/x.mkR:0,dBM=x.bmR?1-x.bmA/x.bmR:0,mx=Math.max(dMK,dBM);
+ r.push({s:x.bersih&&Math.abs(diff)/x.bersih>t?'merah':(Math.abs(diff)>0.5||(mx>t&&!x.ubah))?'kuning':'hijau',
+  f:(Math.abs(diff)>0.5?`Rencana ${diff>0?'melebihi':'di bawah'} hasil bersih sebesar ${RP(diff)}. `:'Rencana sama dengan hasil bersih. ')+`Realisasi modal kerja ${P(x.mkR?x.mkA/x.mkR:0)} dan belanja modal ${P(x.bmR?x.bmA/x.bmR:0)} dari rencana${x.ubah?'.':', tanpa perubahan penggunaan dana yang diumumkan.'}`,
+  h:`Rencana − hasil bersih = ${RP(diff)}. Deviasi terbesar per pos ${P(mx)} dibanding ambang ${P(t)}.`});
+ const r2=real?x.um/real:0;
+ r.push({s:r2>t?'merah':x.um>0?'kuning':'hijau',f:x.um>0?`Uang muka ${RP(x.um)} setara ${P(r2)} dari total realisasi.`:'Tidak ada uang muka yang terkait dana IPO.',h:`${RP(x.um)} ÷ realisasi ${RP(real)} = ${P(r2)}.`});
+ const sh=x.mkA?x.um/x.mkA:0,imp=x.um?x.cad/x.um:0;
+ r.push({s:(x.um>0&&sh>t)?(imp>tc?'merah':'kuning'):'hijau',f:x.um>0?`${P(sh)} dari realisasi modal kerja masih berupa uang muka, dan ${P(imp)} dari uang muka itu sudah dicadangkan rugi.`:'Realisasi tidak tertahan sebagai uang muka.',h:`Uang muka ${RP(x.um)} ÷ realisasi modal kerja ${RP(x.mkA)} = ${P(sh)}. Cadangan ${RP(x.cad)} ÷ uang muka = ${P(imp)}, ambang cadangan ${P(tc)}.`});
+ const tr=x.afil?(x.kasRel||0):x.kas,gap=x.sisa-tr;
+ r.push({s:x.sisa>0&&gap/x.sisa>t?'merah':gap>0.5?'kuning':'hijau',f:x.sisa>0?(x.afil?`LRPD mencatat sisa ${RP(x.sisa)} di pihak afiliasi dengan bunga ${nf(x.bunga,1)}%. Laporan keuangan mencatat penempatan pada pihak berelasi ${RP(tr)}. Kas dan setara kas ${RP(x.kas)} berada di bank.`:`LRPD mencatat sisa ${RP(x.sisa)} di bank dengan bunga ${nf(x.bunga,1)}%. Kas dan setara kas di laporan keuangan ${RP(x.kas)}.`):'Tidak ada sisa dana.',h:gap>0?`Sisa dana ${RP(x.sisa)} − tercatat ${RP(tr)} = ${RP(gap)} (${P(gap/x.sisa)} dari sisa dana) belum ditemukan pada tempat penempatan yang disebut LRPD.`:'Pencatatan di laporan keuangan cukup untuk sisa dana.'});
+ const rp=x.bersih?x.piu/x.bersih:0;
+ r.push({s:rp>t?'merah':(x.piu>0||x.afil)?'kuning':'hijau',f:(x.piu>0?`Piutang pihak berelasi ${RP(x.piu)}, setara ${P(rp)} dari hasil bersih IPO. `:'Tidak ada piutang pihak berelasi. ')+(x.afil?'Sisa dana ditempatkan pada pihak afiliasi.':''),h:`${RP(x.piu)} ÷ hasil bersih ${RP(x.bersih)} = ${P(rp)}.`});
+ const sr=x.bersih?x.sisa/x.bersih:0,yrs=Math.max(0,NOW-x.thn);
+ r.push({s:(sr>t&&yrs>=3)?'merah':(x.sisa>0&&(x.bunga===0||yrs>=3))?'kuning':'hijau',f:x.sisa>0?`Sisa dana ${P(sr)} dari hasil bersih, ${nf(yrs,1)} tahun setelah IPO, bunga ${nf(x.bunga,1)}%.`:'Seluruh dana sudah direalisasikan.',h:`OJK mencatat masalah dana yang tidak direalisasikan dalam jangka waktu tertentu. Ambang SELARAS: lebih dari ${P(t)} dan lebih dari tiga tahun.`});
+ return r;};
+const tally=ev=>{const c={merah:0,kuning:0,hijau:0};ev.forEach(e=>c[e.s]++);return c};
+const risk=c=>c.merah>=3?['Prioritas tinggi','var(--red)']:(c.merah>=1||c.kuning>=2)?['Prioritas sedang','var(--amb)']:['Prioritas rendah','var(--grn)'];
+const WORD=['Tidak ada','Satu','Dua','Tiga','Empat','Lima','Enam'];
+const chip=s=>`<span class="chip ${s}">${s[0].toUpperCase()+s.slice(1)}</span>`;
+const ccol={merah:'var(--red)',kuning:'var(--amb)',hijau:'var(--grn)'};
+
+/* ---------- rekonsiliasi & bukti ---------- */
+const EV={
+ rencana:['Rencana penggunaan dana',D.rencana,0,'LRPD, tabel utama, kolom rencana menurut prospektus','Modal kerja Rp197.111.722.900 ditambah belanja modal Rp52.396.787.100.'],
+ bersih:['Hasil bersih IPO',D.bersih,0,'LRPD, tabel utama','Hasil bruto Rp255.000.000.000 dikurangi biaya penawaran umum Rp5.513.490.000.'],
+ mkR:['Rencana modal kerja',D.mkR,0,'LRPD, rincian penggunaan dana','Setara 77,30% dari hasil bruto Rp255 miliar.'],
+ mkA:['Realisasi modal kerja',D.mkA,0,'LRPD, rincian penggunaan dana','Setara 66,06% dari hasil bruto Rp255 miliar.'],
+ um:['Uang muka kepada PT Ardha Nusa Utama',D.um,1,'Laporan keuangan, Catatan 9 (uang muka)',`Cadangan penurunan nilai Rp${D.cad.toLocaleString('id-ID')}, neto Rp${(D.um-D.cad).toLocaleString('id-ID')}. Menurut manajemen, uang muka untuk biaya pemeliharaan dan operasional mal. OJK menyebut uang muka ini bersumber dari dana IPO.`],
+ bmR:['Rencana belanja modal',D.bmR,0,'LRPD, rincian penggunaan dana','Penyelesaian Jambi City Center dan renovasi Lombok City Center.'],
+ bmA:['Realisasi belanja modal',D.bmA,0,'LRPD, rincian penggunaan dana','Setara 15,62% dari hasil bruto Rp255 miliar.'],
+ bmLK:['Properti investasi (neto)',760867176954,1,'Laporan keuangan, laporan posisi keuangan','Belanja modal tergabung dalam properti investasi, sehingga bagian yang berasal dari dana IPO tidak dapat dipisahkan dari data publik.'],
+ sisa:['Sisa dana IPO',D.sisa,0,'LRPD, tabel penempatan sisa dana','Bunga 0%, hubungan dengan perusahaan tercatat "Afiliasi", nama bank tidak disebut.'],
+ kas:['Kas dan setara kas',D.kas,1,'Laporan keuangan, Catatan 5','Tersebar di tujuh bank. Tidak ada saldo kas pada pihak berelasi. Deposito Bank Mandiri Rp3 miliar per 31 Desember 2022 sudah tidak ada per 31 Maret 2023.']};
+const cb=(k,txt)=>`<button class="cellbtn" data-ev="${k}">${txt}</button>`;
+const ROWS=()=>[
+ ['Hasil bersih dan rencana',cb('rencana','Rp'+M(D.rencana)+' M'),'Rencana','mid',cb('bersih','Rp'+M(D.bersih)+' M'),'Hasil bersih','na','Tidak diuji','Kas masuk 2019'],
+ ['Modal kerja',cb('mkR','Rp'+M(D.mkR)+' M'),'Rencana','ok',cb('mkA','Rp'+M(D.mkA)+' M'),'Realisasi','bad',cb('um','Uang muka Rp'+M(D.um)+' M'),'Cadangan rugi Rp'+M(D.cad)+' M'],
+ ['Belanja modal',cb('bmR','Rp'+M(D.bmR)+' M'),'Rencana','ok',cb('bmA','Rp'+M(D.bmA)+' M'),'Realisasi','na',cb('bmLK','Properti investasi'),'Tidak dapat dipisahkan dari data publik'],
+ ['Sisa dana','—','Tidak ada','mid',cb('sisa','Rp'+M(D.sisa)+' M'),'Afiliasi, bunga 0%','bad',cb('kas','Kas Rp'+M(D.kas)+' M'),'Tanpa saldo di pihak berelasi']];
+const mark={ok:'✓',bad:'✗',mid:'!',na:'·'},mlab={ok:'cocok',bad:'tidak cocok',mid:'perlu penjelasan',na:'tidak diuji'};
+const recon=()=>`<div class="recon"><div class="rhead"><span>Pos</span><span>Prospektus</span><span></span><span>LRPD Juni 2026</span><span></span><span>Laporan keuangan 31 Mar 2023</span></div>${ROWS().map(r=>`<div class="rrow"><span class="lab">${r[0]}</span><span class="v" data-l="Prospektus">${r[1]}<small>${r[2]}</small></span><span class="tick ${r[3]}" aria-label="${mlab[r[3]]}">${mark[r[3]]}</span><span class="v" data-l="LRPD">${r[4]}<small>${r[5]}</small></span><span class="tick ${r[6]}" aria-label="${mlab[r[6]]}">${mark[r[6]]}</span><span class="v" data-l="Laporan keuangan">${r[7]}<small>${r[8]}</small></span></div>`).join('')}</div><p class="note" style="margin-top:6px">✓ cocok · ! perlu penjelasan · ✗ tidak cocok · · tidak dapat diuji dengan data publik. M = miliar rupiah. Periode dokumen berbeda, jadi ✗ berarti perlu penjelasan.</p>`;
+['recon-aud','recon-reg','recon-inv'].forEach(id=>{const e=$(id);if(e)e.innerHTML=recon()});
+let lastFocus=null;
+const openSheet=html=>{lastFocus=document.activeElement;$('shBody').innerHTML=html;$('sheet').classList.remove('hidden');$('shX').focus()};
+const closeSheet=()=>{$('sheet').classList.add('hidden');if(lastFocus)lastFocus.focus()};
+$('shX').addEventListener('click',closeSheet);
+document.addEventListener('click',e=>{const b=e.target.closest('[data-ev]');if(!b)return;const v=EV[b.dataset.ev];openSheet(`<p class="note" style="margin:0">Asal angka</p><h3 id="shT">${esc(v[0])}</h3><div class="big2">Rp${v[1].toLocaleString('id-ID')}</div><dl style="display:grid;grid-template-columns:7em minmax(0,1fr);gap:6px 10px;margin:10px 0"><dt class="note">Dokumen</dt><dd style="margin:0">${link(v[2])}</dd><dt class="note">Lokasi</dt><dd style="margin:0">${esc(v[3])}</dd><dt class="note">Keterangan</dt><dd style="margin:0">${esc(v[4])}</dd></dl>`)});
+
+/* ---------- auditor ---------- */
+const SHORT=['Rencana','Uang muka','Pos LK','Sisa dana','Pihak berelasi','Target waktu'];
+const MON=['Januari','Februari','Maret','April','Mei','Juni','Juli','Agustus','September','Oktober','November','Desember'];
+const bln=s=>{const[y,m]=s.split('-');return MON[+m-1]+' '+y};
+const gapM=(a,b)=>{const[y1,m1]=a.split('-').map(Number),[y2,m2]=b.split('-').map(Number);return Math.abs((y1-y2)*12+(m1-m2))};
+let thr=0.10,thrC=0.5;const open=new Set([2]);
+const renderExtra=ev=>{
+ $('thrCOut').textContent=Math.round(thrC*100)+'%';
+ $('six').innerHTML=ev.map((e,i)=>`<button type="button" class="sixc ${e.s}" data-go="${i}" aria-label="Pemeriksaan ${i+1}, ${SHORT[i]}: ${e.s}"><b>${i+1}</b><span>${SHORT[i]}</span></button>`).join('');
+ $('gapNote').innerHTML=`<b>Periode dokumen berbeda.</b> LRPD ${bln(D.lrpdTgl)} dan laporan keuangan ${bln(D.lkTgl)}, selisih ${gapM(D.lrpdTgl,D.lkTgl)} bulan. Selisih dibaca sebagai indikasi untuk diuji lanjut, bukan kesimpulan audit.`;
+ const TS_=[5,10,15,20,30,50],rs=TS_.map(v=>[v,tally(evaluate(D,v/100,thrC))]);
+ $('sens').innerHTML=`<thead><tr><th>Ambang</th><th class="r">Merah</th><th class="r">Kuning</th><th class="r">Hijau</th></tr></thead><tbody>${rs.map(([v,c])=>`<tr${Math.round(thr*100)==v?' class="on"':''}><td>${v}%</td><td class="r">${c.merah}</td><td class="r">${c.kuning}</td><td class="r">${c.hijau}</td></tr>`).join('')}</tbody>`;
+ const mn=Math.min(...rs.map(r=>r[1].merah));
+ $('sensNote').textContent=`Pada semua ambang 5% sampai 50%, sedikitnya ${mn} pemeriksaan tetap merah. Hasil POSA tidak bergantung pada satu angka ambang, tetapi ini baru satu emiten.`};
+const renderAud=()=>{
+ const ev=evaluate(D,thr,thrC),c=tally(ev),[rk,rc]=risk(c);
+ $('audTitle').textContent=c.merah?`${WORD[c.merah]} dari enam pemeriksaan menyala merah`:'Tidak ada pemeriksaan yang menyala merah';
+ $('audRisk').textContent=rk;$('audRisk').style.color=rc;
+ $('meter').innerHTML=['merah','kuning','hijau'].map(k=>`<i style="width:${c[k]/6*100}%;background:${ccol[k]}"></i>`).join('');
+ $('meterTxt').textContent=`${c.merah} merah, ${c.kuning} kuning, ${c.hijau} hijau`;
+ $('thrOut').textContent=Math.round(thr*100)+'%';renderExtra(ev);
+ const base=evaluate(D,0.10,0.5);const ch=ev.map((e,i)=>e.s!==base[i].s?i+1:0).filter(Boolean);
+ $('thrNote').textContent=ch.length?`Dibanding ambang bawaan di naskah (10% dan 50%), status pemeriksaan ${ch.join(', ')} berubah.`:'Status sama dengan Tabel 2 di naskah (ambang 10% dan cadangan 50%).';
+ $('checks').innerHTML=ev.map((e,i)=>`<details class="chk" data-i="${i}"${open.has(i)?' open':''}><summary><span class="num">${i+1}</span><span><b>${META[i].t}</b><br><span class="note">${META[i].p}</span></span>${chip(e.s)}</summary><div class="body"><p style="margin:0">${e.f}</p><dl><dt>Hitungan</dt><dd>${e.h}</dd><dt>Sumber</dt><dd>${META[i].src.map(link).join('<br>')}</dd><dt>Uji lanjutan</dt><dd>${META[i].u}</dd></dl></div></details>`).join('');
+};
+$('checks').addEventListener('toggle',e=>{const d=e.target.closest('details');if(!d)return;const i=+d.dataset.i;d.open?open.add(i):open.delete(i)},true);
+$('thr').addEventListener('input',e=>{thr=e.target.value/100;renderAud()});
+$('thrC').addEventListener('input',e=>{thrC=e.target.value/100;renderAud()});
+$('six').addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(!b)return;const i=+b.dataset.go;open.add(i);renderAud();const d=document.querySelector(`#checks details[data-i="${i}"]`);if(d){d.scrollIntoView({behavior:RM?'auto':'smooth',block:'center'});d.querySelector('summary').focus({preventScroll:true})}});
+renderAud();
+
+const STEPS=[['Memuat dokumen','LRPD Juni 2026 dan laporan keuangan interim 31 Maret 2023'],['Ekstraksi AI (simulasi)','Angka POSA sudah diekstraksi dan dicek manual'],['Mencocokkan antardokumen','Memadankan nama pos, nilai, dan entitas'],['Menjalankan enam pemeriksaan','Aturan diturunkan dari pasal POJK 40/2025'],['Menyusun skor','Hasil siap ditinjau manusia']];
+const drawSteps=(cur,extra)=>{$('steps').innerHTML=STEPS.map((s,i)=>`<li class="${i<cur?'ok':i==cur?'run':''}"><i>${i<cur?'✓':i+1}</i><span>${s[0]}<small>${i==1&&extra?extra:s[1]}</small></span></li>`).join('');$('scanBar').style.width=(cur/STEPS.length*100)+'%'};
+drawSteps(STEPS.length);
+let scanning=false;
+$('scanBtn').addEventListener('click',()=>{if(scanning)return;scanning=true;$('scanBtn').disabled=true;$('scanBtn').textContent='Memindai…';$('audResults').classList.add('dim');
+ const dt=RM?120:750;let i=0;const step=()=>{if(i==1){let n=0;const tk=()=>{n++;drawSteps(1,`${n} dari ${EXT.length} angka dimuat`);if(n<EXT.length)setTimeout(tk,RM?10:dt/EXT.length*1.6);else{i++;setTimeout(step,dt/2)}};drawSteps(1);setTimeout(tk,dt/3);return}
+  drawSteps(i);if(i>=STEPS.length){scanning=false;$('scanBtn').disabled=false;$('scanBtn').textContent='Jalankan ulang pemindaian';$('audResults').classList.remove('dim');return}i++;setTimeout(step,dt)};step()});
+
+const EXT=[['Hasil bersih IPO',D.bersih,'LRPD, tabel utama'],['Rencana menurut prospektus',D.rencana,'LRPD, tabel utama'],['Realisasi modal kerja',D.mkA,'LRPD, rincian'],['Realisasi belanja modal',D.bmA,'LRPD, rincian'],['Sisa dana',D.sisa,'LRPD, penempatan'],['Kas dan setara kas',D.kas,'LK, Catatan 5'],['Uang muka kepada vendor',D.um,'LK, Catatan 9'],['Cadangan rugi uang muka',D.cad,'LK, Catatan 9'],['Piutang PT Bintang Baja Hitam',D.piu,'LK, Catatan 34']];
+$('ext').innerHTML=EXT.map((e,i)=>`<tr><td>${e[0]}</td><td class="r">${e[1].toLocaleString('id-ID')}</td><td>${e[2]}</td><td><input type="checkbox" class="xv" aria-label="Terverifikasi: ${e[0]}" style="width:20px;height:20px"></td></tr>`).join('');
+const extProg=()=>{$('extProg').textContent=`${document.querySelectorAll('.xv:checked').length} dari ${EXT.length} angka terverifikasi manusia`};
+$('ext').addEventListener('change',extProg);extProg();
+
+const PIC=['Auditor','Komite audit','Direksi emiten'];
+let TS=META.map(m=>({done:false,note:'',pic:'Auditor'}));
+try{const s=JSON.parse(localStorage.getItem('selaras_kk')||'null');if(Array.isArray(s)&&s.length==6)TS=s}catch(e){}
+const saveTS=()=>{try{localStorage.setItem('selaras_kk',JSON.stringify(TS))}catch(e){}};
+const drawTasks=()=>{$('tasks').innerHTML=META.map((m,i)=>`<div class="task"><label class="top"><input type="checkbox" data-i="${i}" data-k="done" ${TS[i].done?'checked':''}><span>${m.u}</span></label><div class="meta"><input type="text" data-i="${i}" data-k="note" placeholder="Catatan" value="${esc(TS[i].note)}" aria-label="Catatan uji ${i+1}"><select data-i="${i}" data-k="pic" aria-label="Penanggung jawab uji ${i+1}">${PIC.map(p=>`<option${p==TS[i].pic?' selected':''}>${p}</option>`).join('')}</select></div></div>`).join('');prog()};
+const prog=()=>{$('prog').textContent=`${TS.filter(t=>t.done).length} dari ${TS.length} uji selesai`};
+$('tasks').addEventListener('input',e=>{const t=e.target,i=+t.dataset.i,k=t.dataset.k;if(!k)return;TS[i][k]=k=='done'?t.checked:t.value;saveTS();prog()});
+drawTasks();
+const copyTxt=async(txt,el)=>{try{await navigator.clipboard.writeText(txt);el.textContent='Tersalin'}catch(e){el.textContent='Browser menolak menyalin'}};
+$('copy').addEventListener('click',()=>{const ev=evaluate(D,thr,thrC);copyTxt(`SELARAS · POSA · uji retrospektif · ambang ${Math.round(thr*100)}% · periode dokumen berbeda ${gapM(D.lrpdTgl,D.lkTgl)} bulan\n`+ev.map((e,i)=>`${i+1}. [${e.s.toUpperCase()}] ${META[i].t}: ${e.f}\n   Uji: ${META[i].u} | ${TS[i].done?'Selesai':'Belum'} | PJ: ${TS[i].pic}${TS[i].note?' | Catatan: '+TS[i].note:''}`).join('\n'),$('copied'))});
+
+const PARTIES=['ardha nusa utama','bintang baja hitam'];
+$('mutFile').addEventListener('change',async e=>{const f=e.target.files[0];const out=$('mutOut');out.textContent='';if(!f)return;const rows=(await f.text()).trim().split(/\r?\n/).map(l=>l.split(','));const h=rows.shift().map(x=>x.trim().toLowerCase());const k=h.indexOf('keterangan'),d=h.indexOf('debit'),tg=h.indexOf('tanggal');if(k<0||d<0){out.innerHTML='<p class="note">Kolom keterangan dan debit tidak ditemukan.</p>';return}let tot=0;const hit=[];rows.forEach(r=>{const v=parseFloat((r[d]||'0').replace(/[^\d.-]/g,''))||0;tot+=v;const ket=(r[k]||'').toLowerCase();if(PARTIES.some(p=>ket.includes(p)))hit.push([tg>=0?r[tg]:'',r[k],v])});const tb=document.createElement('table');tb.innerHTML='<thead><tr><th>Tanggal</th><th>Keterangan</th><th class="r">Debit</th></tr></thead>';const bd=document.createElement('tbody');hit.forEach(x=>{const tr=document.createElement('tr');x.forEach((v,j)=>{const td=document.createElement('td');td.textContent=j==2?v.toLocaleString('id-ID'):v;if(j==2)td.className='r';tr.appendChild(td)});bd.appendChild(tr)});tb.appendChild(bd);const p=document.createElement('p');p.textContent=`${rows.length} transaksi dibaca. Total debit Rp${tot.toLocaleString('id-ID')}. ${hit.length} transaksi ke pihak yang disebut di laporan keuangan.`;out.append(p,tb);$('mutEmpty').classList.add('hidden')});
+
+/* ---------- regulator ---------- */
+const pc=tally(evaluate(D,0.10));
+const Q=[
+ {k:'POSA',sc:true,m:pc.merah,y:pc.kuning,res:evaluate(D,0.10).map(e=>e.s),thn:2019,per:'LRPD 2026-06 / LK 2023-03',st:`Dipindai. ${pc.merah} merah, ${pc.kuning} kuning`,lv:'merah',tm:'Uang muka dan piutang dari dana IPO tidak layak diakui sebagai aset',ck:'2, 3, 4, 5, 6',po:['aset','um','rpt'],dt:'Sanksi 13 Maret 2026. Denda emiten Rp2,7 miliar, total denda seluruh pihak Rp5,625 miliar. OJK menelusuri dana IPO Rp126,6 miliar yang mengalir ke pengendali dan Rp116,7 miliar ke PT Ardha Nusa Utama. Auditor tidak melaporkan indikasi kelemahan pengendalian atas rekening IPO.',s:2},
+ {k:'REAL',sc:false,st:'Belum dipindai, data belum dimuat',lv:'abu',tm:'Dana IPO dipakai untuk transaksi material tanpa prosedur',ck:'5',po:['rpt'],dt:'Sanksi 6 Februari 2026. Denda emiten Rp925 juta atas jual beli tanah di Tangerang senilai lebih dari 20% ekuitas. Transaksi itu bagian dari rencana penggunaan dana di prospektus, tetapi tidak melalui prosedur POJK 17/2020.',s:4},
+ {k:'PIPA',sc:false,st:'Belum dipindai, data belum dimuat',lv:'abu',tm:'Aset dari dana IPO diakui tanpa bukti transaksi memadai',ck:'3',po:['aset'],dt:'Sanksi 6 Februari 2026. Denda emiten Rp1,85 miliar dan direksi 2023 Rp3,36 miliar secara tanggung renteng. STTD auditor laporan keuangan 2023 dibekukan dua tahun.',s:4},
+ {k:'IPPE',sc:false,st:'Belum dipindai, data belum dimuat',lv:'abu',tm:'Uang muka bangunan dan mesin dari dana IPO disajikan keliru',ck:'2, 3',po:['um','aset'],dt:'Sanksi Februari 2026. Denda emiten Rp4,625 miliar atas penyajian uang muka bangunan pabrik dan mesin yang berasal dari dana IPO pada laporan keuangan 2021 sampai 2023.',s:5}];
+const W=n=>['nol','satu','dua','tiga','empat','lima','enam','tujuh','delapan','sembilan','sepuluh'][n]??n;
+const cmpQ=(a,b)=>(b.sc-a.sc)||((b.m||0)-(a.m||0))||((b.y||0)-(a.y||0));
+const regHead=()=>{const ns=Q.filter(q=>q.sc).length,nb=Q.length-ns;const t=`${W(ns)} emiten sudah dipindai, ${nb?W(nb)+' kasus bersanksi menunggu data':'semua kasus bersanksi sudah dimuat'}`;$('regTitle').textContent=t[0].toUpperCase()+t.slice(1)};
+const sumRows=()=>Q.filter(q=>q.sc&&q.res&&!q.fik);
+const drawSum=()=>{const sc=sumRows();
+ if(sc.length<2){$('sumOut').innerHTML='<p class="note" style="margin:0">Tambahkan emiten lain lewat formulir uji untuk melihat sebaran hasil per pemeriksaan. Contoh fiktif tidak dihitung.</p>';$('sumCopy').disabled=true;return}
+ $('sumCopy').disabled=false;
+ const cnt=i=>['merah','kuning','hijau'].map(s=>sc.filter(q=>q.res[i]==s).length);
+ $('sumOut').innerHTML=`<p class="note" style="margin:0 0 8px">${sc.length} emiten dipindai. Jumlah emiten per status untuk tiap pemeriksaan:</p><table><thead><tr><th>Pemeriksaan</th><th class="r">Merah</th><th class="r">Kuning</th><th class="r">Hijau</th></tr></thead><tbody>${META.map((m,i)=>{const c=cnt(i);return `<tr><td>${i+1}. ${m.t}</td><td class="r">${c[0]}</td><td class="r">${c[1]}</td><td class="r">${c[2]}</td></tr>`}).join('')}</tbody></table>`};
+let qf='semua',qp='';const qopen=new Set();
+const drawQ=()=>{const rows=Q.filter(q=>(qf=='semua'||(qf=='dipindai')==q.sc)&&(!qp||q.po.includes(qp))).sort(cmpQ);
+ $('queue').innerHTML=rows.length?rows.map(q=>`<tr class="click" data-q="${esc(q.k)}" tabindex="0"><td><b>${esc(q.k)}</b></td><td><span class="chip ${q.lv}">${esc(q.st)}</span></td><td>${esc(q.tm)}</td><td>${esc(q.ck)}</td></tr>`+(qopen.has(q.k)?`<tr class="det"><td colspan="4">${esc(q.dt)}${q.s!=null?'<br>Sumber: '+link(q.s):''}</td></tr>`:'')).join(''):'<tr><td colspan="4" class="note">Tidak ada emiten untuk filter ini.</td></tr>';regHead();drawSum()};
+const qtog=k=>{qopen.has(k)?qopen.delete(k):qopen.add(k);drawQ()};
+$('queue').addEventListener('click',e=>{if(e.target.closest('a'))return;const r=e.target.closest('[data-q]');if(r)qtog(r.dataset.q)});
+$('queue').addEventListener('keydown',e=>{const r=e.target.closest('[data-q]');if(r&&(e.key=='Enter'||e.key==' ')){e.preventDefault();qtog(r.dataset.q)}});
+$('qFilter').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;qf=b.dataset.f;[...$('qFilter').children].forEach(x=>x.setAttribute('aria-pressed',x===b));drawQ()});
+$('qPola').addEventListener('change',e=>{qp=e.target.value;drawQ()});
+drawQ();
+
+const UF=['bersih','rencana','mkR','mkA','bmR','bmA','sisa','kas','kasRel','um','cad','piu'];
+const readU=()=>{const x={kode:$('u_kode').value.trim().toUpperCase()||'EMITEN',thn:(+$('u_thn').value||2026)+0.5,bunga:+$('u_bunga').value||0,afil:$('u_afil').checked,ubah:$('u_ubah').checked,lrpdTgl:$('u_lrpd').value,lkTgl:$('u_lk').value};UF.forEach(k=>x[k]=(+$('u_'+k).value||0)*1e9);return x};
+const gapWarn=x=>{if(!x.lrpdTgl||!x.lkTgl)return '<p class="note" style="margin:6px 0 0">Isi periode LRPD dan laporan keuangan agar selisih waktunya terlihat.</p>';const g=gapM(x.lrpdTgl,x.lkTgl);return g>6?`<p class="callout">Periode dokumen berbeda ${g} bulan. Baca hasil sebagai indikasi, bukan kesimpulan.</p>`:`<p class="note" style="margin:6px 0 0">Periode dokumen berselisih ${g} bulan.</p>`};
+const drawU=()=>{const x=readU();if(!x.bersih){$('uOut').innerHTML='<p class="note" style="margin-top:12px">Isi minimal hasil bersih IPO untuk mulai menghitung.</p>';return}
+ const ev=evaluate(x,0.10),c=tally(ev),[rk,rc]=risk(c);
+ $('uOut').innerHTML=`<p style="margin:14px 0 0"><b style="color:${rc}">${rk}</b> untuk ${esc(x.kode)}: ${c.merah} merah, ${c.kuning} kuning, ${c.hijau} hijau (ambang 10%).</p>${gapWarn(x)}<div class="res">${ev.map((e,i)=>`<div><b>${i+1}. ${META[i].t}</b>${chip(e.s)}<p class="note" style="margin:6px 0 0">${esc(e.f)}</p></div>`).join('')}</div>`};
+$('uji').addEventListener('input',drawU);$('uji').addEventListener('submit',e=>e.preventDefault());
+const fillU=o=>{$('u_kode').value=o.kode;$('u_thn').value=o.thn;$('u_lrpd').value=o.lrpd;$('u_lk').value=o.lk;UF.forEach(k=>$('u_'+k).value=o[k]);$('u_bunga').value=o.bunga;$('u_afil').checked=o.afil;$('u_ubah').checked=o.ubah;drawU()};
+$('uPosa').addEventListener('click',()=>{const o={kode:'POSA',thn:2019,lrpd:D.lrpdTgl,lk:D.lkTgl,bunga:0,afil:true,ubah:false};UF.forEach(k=>o[k]=+(D[k]/1e9).toFixed(4));fillU(o)});
+$('uFikA').addEventListener('click',()=>fillU({kode:'FIKTIF-A',thn:2025,lrpd:'2026-06',lk:'2026-03',bersih:500,rencana:500,mkR:300,mkA:290,bmR:200,bmA:190,sisa:20,kas:25,kasRel:0,um:0,cad:0,piu:0,bunga:3.5,afil:false,ubah:false}));
+$('uFikB').addEventListener('click',()=>fillU({kode:'FIKTIF-B',thn:2022,lrpd:'2026-06',lk:'2026-03',bersih:400,rencana:400.5,mkR:250,mkA:200,bmR:150,bmA:140,sisa:60,kas:45,kasRel:0,um:25,cad:5,piu:0,bunga:1,afil:false,ubah:false}));
+$('sumCopy').addEventListener('click',()=>{const sc=sumRows();copyTxt(['Emiten\tTahun IPO\tPeriode dokumen\t'+META.map((m,i)=>'P'+(i+1)).join('\t')+'\tJumlah merah'].concat(sc.map(q=>[q.k,q.thn||'',q.per||'',...q.res.map(s=>s[0].toUpperCase()+s.slice(1)),q.m].join('\t'))).join('\n'),$('sumMsg'))});
+$('uClear').addEventListener('click',()=>{$('uji').reset();drawU()});
+$('uAdd').addEventListener('click',()=>{const x=readU();if(!x.bersih){drawU();return}const ev=evaluate(x,0.10),c=tally(ev);let k=x.kode;let n=2;while(Q.some(q=>q.k===k))k=x.kode+' ('+n++ +')';Q.push({k,sc:true,m:c.merah,y:c.kuning,res:ev.map(e=>e.s),thn:Math.floor(x.thn),per:(x.lrpdTgl&&x.lkTgl)?('LRPD '+x.lrpdTgl+' / LK '+x.lkTgl):'',fik:x.kode.startsWith('FIKTIF'),st:`Dipindai. ${c.merah} merah, ${c.kuning} kuning`,lv:c.merah?'merah':c.kuning?'kuning':'hijau',tm:x.kode.startsWith('FIKTIF')?'Contoh fiktif, bukan emiten nyata':'Data diisi pengguna',ck:ev.map((e,i)=>e.s=='merah'?i+1:0).filter(Boolean).join(', ')||'Tidak ada',po:[],dt:'Hasil uji dari formulir. '+ev.map((e,i)=>`${i+1}: ${e.s}`).join(', ')+'.',s:null});drawQ();$('queue').closest('.card').scrollIntoView({behavior:RM?'auto':'smooth',block:'center'})});
+drawU();
+
+const TL=[
+ ['30 Apr 2019','IPO efektif','Pernyataan pendaftaran IPO POSA efektif. Hasil bruto Rp255 miliar dengan biaya penawaran umum Rp5,51 miliar.',0,0],
+ ['10 Mei 2019','Saham tercatat','1,7 miliar saham baru ditawarkan dengan harga Rp150 per saham.',1,0],
+ ['LK 2019','Piutang ke pengendali','Piutang kepada PT Bintang Baja Hitam Rp31,25 miliar disajikan sebagai aset. Menurut OJK, piutang ini bersumber dari dana IPO.',2,1],
+ ['LK 2019–2023','Uang muka vendor','Uang muka kepada PT Ardha Nusa Utama Rp116,7 miliar disajikan sebagai aset dalam lima laporan tahunan, padahal menurut OJK tidak memberi manfaat ekonomi.',2,1],
+ ['31 Mar 2023','Laporan interim','Kas dan setara kas Rp12,83 miliar. Uang muka vendor Rp116,89 miliar dengan cadangan rugi Rp81,56 miliar. Ekuitas negatif Rp161,38 miliar.',1,0],
+ ['Des 2025','POJK 40/2025 terbit','Aturan baru mewajibkan rekening khusus, membatasi penyaluran dana sampai empat level, dan melarang dana dirancang khusus untuk uang muka.',3,0],
+ ['13 Mar 2026','Sanksi OJK','OJK menetapkan sanksi kepada POSA dan pihak terkait. Dana IPO yang mengalir ke pengendali tercatat Rp126,6 miliar.',2,1],
+ ['22 Jun 2026','POJK 40/2025 berlaku','Kasus POSA terjadi sebelum aturan ini berlaku, sehingga SELARAS mengujinya secara retrospektif.',3,0],
+ ['13 Jul 2026','LRPD Juni 2026','Emiten masih melaporkan sisa dana Rp41,20 miliar di pihak afiliasi dengan bunga 0%.',0,1]];
+let tli=0;
+const drawTL=()=>{$('tl').innerHTML=TL.map((t,i)=>`<button class="${i==tli?'on ':''}${t[4]?'red':''}" data-t="${i}" aria-pressed="${i==tli}"><b>${t[0]}</b><span>${t[1]}</span></button>`).join('');const t=TL[tli];$('tlCard').innerHTML=`<p class="note" style="margin:0">${t[0]}</p><h3>${t[1]}</h3><p style="margin:6px 0">${t[2]}</p><p class="note" style="margin:0">Sumber: ${link(t[3])}</p>`};
+const goTL=i=>{tli=Math.max(0,Math.min(TL.length-1,i));drawTL();const b=$('tl').children[tli];b.scrollIntoView({behavior:RM?'auto':'smooth',block:'nearest',inline:'center'});b.focus({preventScroll:true})};
+$('tl').addEventListener('click',e=>{const b=e.target.closest('[data-t]');if(b)goTL(+b.dataset.t)});
+$('tl').addEventListener('keydown',e=>{if(e.key=='ArrowRight'){e.preventDefault();goTL(tli+1)}if(e.key=='ArrowLeft'){e.preventDefault();goTL(tli-1)}});
+$('tlPrev').addEventListener('click',()=>goTL(tli-1));$('tlNext').addEventListener('click',()=>goTL(tli+1));
+drawTL();
+
+const log=[];
+const calc=()=>{const t=+$('tpu').value||0,c=+$('chg').value||0;const r=t?c/t:0;const o=$('chgOut');o.textContent=r>0.10?`${P(r)} dari total penawaran umum: wajib melalui RUPS`:`${P(r)} dari total penawaran umum: cukup keterbukaan informasi`;o.style.color=r>0.10?'var(--red)':'var(--grn)';$('chgNote').textContent=r>0.10?'Di atas 10% (Pasal 16 ayat 1 huruf a). Cek juga ambang 20% per unsur dalam teks pasal.':'Paling banyak 10% (Pasal 16 ayat 1 huruf b). Umumkan paling lambat 2 hari kerja setelah keputusan Direksi (Pasal 17 ayat 2).';const sum=log.reduce((a,b)=>a+b,0);$('cum').innerHTML=log.length?`<p style="margin:0">${log.length} perubahan tercatat, kumulatif <b>${P(t?sum/t:0)}</b> dari total penawaran umum.${t&&sum/t>0.10&&log.every(x=>x/t<=0.10)?' <span class="chip merah">Kumulatif melewati 10% meski tiap perubahan di bawah ambang</span>':''}</p>`:''};
+['tpu','chg'].forEach(id=>$(id).addEventListener('input',calc));
+$('addChg').addEventListener('click',()=>{const c=+$('chg').value||0;if(c>0)log.push(c);calc()});
+$('clrChg').addEventListener('click',()=>{log.length=0;calc()});
+calc();
+
+/* ---------- investor ---------- */
+const TERMS={lrpd:'Laporan Realisasi Penggunaan Dana: laporan berkala emiten tentang ke mana dana hasil penawaran umum dipakai.',prospektus:'Dokumen penawaran yang memuat janji penggunaan dana sebelum IPO.',um:'Uang muka adalah pembayaran di depan untuk barang atau jasa yang belum diterima.',cad:'Cadangan penurunan nilai adalah taksiran bagian aset yang kemungkinan tidak kembali atau tidak memberi manfaat.',afil:'Pihak afiliasi adalah pihak yang punya hubungan kepemilikan, pengendalian, atau keluarga dengan emiten.',peng:'Pemegang saham pengendali adalah pemilik yang dapat menentukan arah perusahaan. Untuk POSA, pengendalinya PT Bintang Baja Hitam.',rups:'Rapat umum pemegang saham, forum tempat pemegang saham bertanya dan mengambil keputusan.',kas:'Kas dan setara kas adalah uang tunai dan simpanan yang bisa dicairkan segera.'};
+const T=(k,w)=>`<button class="term" data-t="${k}">${w}</button>`;
+const BARS={
+ mk:{rows:[['Rencana prospektus',[[D.mkR,'var(--acc)']]],['Realisasi di LRPD',[[D.mkA,'#4f8f80']]],['Bentuk di laporan keuangan',[[D.um-D.cad,'var(--amb)'],[D.cad,'var(--red)'],[D.mkA-D.um,'#b9c2be']]]],leg:[['var(--amb)','Uang muka neto'],['var(--red)','Uang muka yang dicadangkan rugi'],['#b9c2be','Pos lain, tidak dapat dipisahkan']],note:`${RP(D.um)} dari realisasi modal kerja masih berupa uang muka kepada satu vendor.`},
+ bm:{rows:[['Rencana prospektus',[[D.bmR,'var(--acc)']]],['Realisasi di LRPD',[[D.bmA,'#4f8f80']]],['Bentuk di laporan keuangan',[[D.bmA,'#b9c2be']]]],leg:[['#b9c2be','Tergabung di properti investasi']],note:'Belanja modal tidak dapat dipisahkan dari properti investasi dengan data publik, jadi tidak diberi status.'},
+ sisa:{rows:[['Sisa dana di LRPD (afiliasi)',[[D.sisa,'var(--acc)']]],['Tercatat di pihak berelasi (LK)',[[D.kasRel,'var(--grn)']]],['Kas di bank (LK)',[[D.kas,'var(--amb)']]]],leg:[['var(--acc)','Menurut LRPD'],['var(--grn)','Tercatat di pihak berelasi'],['var(--amb)','Kas di bank']],note:`Sisa dana ${RP(D.sisa)} berada di pihak afiliasi menurut LRPD, tetapi laporan keuangan tidak mencatat saldo di pihak berelasi. Periode dokumen berbeda.`}};
+let bk='mk';
+const drawBars=()=>{const b=BARS[bk];const mx=Math.max(...b.rows.map(r=>r[1].reduce((a,s)=>a+s[0],0)));$('bars').innerHTML=b.rows.map(r=>{const tot=r[1].reduce((a,s)=>a+s[0],0);return`<div class="brow"><span>${r[0]}</span><div class="track" role="img" aria-label="${r[0]} Rp${M(tot)} miliar">${r[1].map(s=>`<i style="width:0;background:${s[1]}" data-w="${s[0]/mx*100}"></i>`).join('')}</div><span class="val">Rp${M(tot)} M</span></div>`}).join('');$('barLeg').innerHTML=b.leg.map(l=>`<span><i style="background:${l[0]}"></i>${l[1]}</span>`).join('');$('barNote').textContent=b.note;requestAnimationFrame(()=>document.querySelectorAll('#bars i').forEach(i=>i.style.width=i.dataset.w+'%'))};
+$('barTabs').addEventListener('click',e=>{const t=e.target.closest('button');if(!t)return;bk=t.dataset.b;[...$('barTabs').children].forEach(x=>x.setAttribute('aria-pressed',x===t));drawBars()});
+drawBars();
+const QS=[['kuning','Apakah dana dipakai sesuai rencana?',`Sebagian besar sudah dipakai untuk pos yang dijanjikan di ${T('prospektus','prospektus')}, tetapi ${RP(D.sisa)} belum terpakai tujuh tahun setelah IPO.`],['merah','Apakah dana berubah menjadi aset yang nyata?',`Sekitar ${P(D.um/D.mkA)} dana modal kerja masih berupa ${T('um','uang muka')} kepada satu vendor, dan sebagian besar sudah masuk ${T('cad','cadangan penurunan nilai')}.`],['merah','Apakah sisa dana tercatat di tempat yang dilaporkan?',`Laporan dana menyebut sisa ${RP(D.sisa)} berada di ${T('afil','pihak afiliasi')}. Laporan keuangan 31 Maret 2023 tidak mencatat saldo di pihak berelasi dan hanya mencatat ${T('kas','kas dan setara kas')} ${RP(D.kas)} di bank. Periodenya berbeda, jadi ini perlu dijelaskan, bukan bukti.`],['merah','Apakah ada uang yang mengalir ke pihak terkait pengendali?',`Ada piutang ${RP(D.piu)} kepada ${T('peng','pemegang saham pengendali')} yang sudah dicadangkan penuh. OJK menetapkan sanksi atas kasus ini pada Maret 2026.`]];
+$('qs').innerHTML=QS.map(q=>`<div class="q"><span class="light ${q[0]}" aria-label="${q[0]}">${q[0]=='merah'?'!':'?'}</span><div><h3>${q[1]}</h3><p style="margin:4px 0 0">${q[2]}</p></div></div>`).join('');
+const pop=$('pop');
+document.addEventListener('click',e=>{const t=e.target.closest('.term');if(!t){if(!e.target.closest('#pop'))pop.classList.add('hidden');return}const r=t.getBoundingClientRect();pop.textContent=TERMS[t.dataset.t];pop.classList.remove('hidden');const w=Math.min(300,innerWidth-24);pop.style.maxWidth=w+'px';pop.style.left=Math.max(12,Math.min(r.left+scrollX,innerWidth-w-12))+'px';pop.style.top=(r.bottom+scrollY+8)+'px'});
+document.addEventListener('keydown',e=>{if(e.key=='Escape'){pop.classList.add('hidden');if(!$('sheet').classList.contains('hidden'))closeSheet()}});
+const RQ=[['sisa','Sisa dana di afiliasi belum terlihat di laporan keuangan',`LRPD per Juni 2026 mencatat sisa dana IPO ${RP(D.sisa)} di pihak afiliasi. Laporan keuangan 31 Maret 2023 tidak mencatat saldo di pihak berelasi dan kas di bank ${RP(D.kas)}. Pada rekening dan pihak mana sisa dana itu berada, dan berapa saldonya hari ini?`],['afil','Sisa dana di pihak afiliasi tanpa bunga','Mengapa sisa dana ditempatkan pada pihak afiliasi dengan bunga 0 persen, dan siapa pihak afiliasi tersebut?'],['um','Uang muka kepada satu vendor',`Uang muka kepada PT Ardha Nusa Utama ${RP(D.um)} dicatat dari dana modal kerja. Jasa apa yang sudah diterima, dan kapan sisanya diselesaikan?`],['cad','Cadangan rugi atas uang muka',`Mengapa ${RP(D.cad)} dari uang muka tersebut sudah dicadangkan rugi, dan langkah apa yang diambil untuk memulihkannya?`],['piu','Piutang ke pengendali',`Bagaimana rencana penagihan piutang ${RP(D.piu)} kepada PT Bintang Baja Hitam?`],['tgt','Target waktu realisasi','Kapan target waktu realisasi sisa dana IPO, dan apakah ada rencana perubahan penggunaan dana?']];
+const rsel=new Set(['sisa','um']);
+$('rupsOpt').innerHTML=RQ.map(r=>`<label class="row"><input type="checkbox" value="${r[0]}" ${rsel.has(r[0])?'checked':''}><span>${r[1]}</span></label>`).join('');
+const drawR=()=>{const l=RQ.filter(r=>rsel.has(r[0]));$('rupsList').innerHTML=l.length?l.map(r=>`<li>${esc(r[2])}</li>`).join(''):'';$('rupsList').style.marginTop=l.length?'14px':'0';$('rupsCopy').disabled=!l.length};
+$('rupsOpt').addEventListener('change',e=>{e.target.checked?rsel.add(e.target.value):rsel.delete(e.target.value);drawR()});
+$('rupsCopy').addEventListener('click',()=>copyTxt(RQ.filter(r=>rsel.has(r[0])).map((r,i)=>`${i+1}. ${r[2]}`).join('\n'),$('rupsMsg')));
+drawR();
+
+$('src').innerHTML=SRC.map((s,i)=>`<li>${link(i)}</li>`).join('');
+
+/* ---------- tema terang / gelap ---------- */
+const THK='selaras-theme',MQ=matchMedia('(prefers-color-scheme: dark)');
+const isDark=()=>{const t=document.documentElement.getAttribute('data-theme');return t?t==='dark':MQ.matches};
+const syncTheme=()=>{const d=isDark();document.querySelectorAll('[data-theme-toggle]').forEach(b=>b.setAttribute('aria-pressed',String(d)));document.querySelector('meta[name=theme-color]').setAttribute('content',d?'#0b2a24':'#0f3d34')};
+document.addEventListener('click',e=>{if(!e.target.closest('[data-theme-toggle]'))return;const t=isDark()?'light':'dark';document.documentElement.setAttribute('data-theme',t);try{localStorage.setItem(THK,t)}catch(_){}syncTheme()});
+if(MQ.addEventListener)MQ.addEventListener('change',syncTheme);
+syncTheme();
+
+/* ---------- tentang demo ---------- */
+const ABOUT=`<p class="note" style="margin:0">Tentang demo ini</p><h3 id="shT">Apa yang nyata, apa yang simulasi</h3>
+<p style="margin:12px 0 4px"><b>Nyata</b></p><ul><li>Angka POSA berasal dari LRPD Juni 2026 dan laporan keuangan 31 Maret 2023, dapat ditelusuri lewat tautan sumber.</li><li>Enam aturan pemeriksaan berjalan langsung di peramban Anda, begitu juga formulir uji emiten lain.</li></ul>
+<p style="margin:12px 0 4px"><b>Disimulasikan</b></p><ul><li>Ekstraksi AI: angka POSA sudah diekstraksi dan dicek manual dari PDF. Tombol pemindaian hanya memperagakan alurnya.</li><li>Login: akun demo tanpa autentikasi sungguhan.</li><li>Mutasi rekening: tidak tersedia di data publik. Hanya berkas CSV yang Anda muat sendiri yang dibaca, di perangkat Anda.</li><li>Contoh fiktif di formulir uji: hanya untuk memperlihatkan perilaku alat.</li></ul>
+<p style="margin:12px 0 4px"><b>Direncanakan 2027</b></p><ul><li>Ekstraksi otomatis dengan pemeriksaan manusia dan uji mutu pada sampel 30 pasang dokumen.</li><li>Uji coba pada emiten kohort 2027.</li></ul>
+<p class="note">Tidak ada data yang dikirim ke server. Kertas kerja hanya tersimpan di peramban ini.</p>`;
+document.addEventListener('click',e=>{if(e.target.closest('[data-about]'))openSheet(ABOUT)});
+
+/* ---------- masuk & rute ---------- */
+const V=['masuk','auditor','regulator','investor'],NM={auditor:'Auditor dan komite audit',regulator:'Regulator',investor:'Investor'};
+const ACC={auditor:'auditor@demo.selaras',regulator:'regulator@demo.selaras',investor:'investor@demo.selaras'};
+const em=$('email'),pw=$('pass'),er=$('err');
+const fillAcc=()=>{const r=document.querySelector('input[name=role]:checked').value;em.value=ACC[r];pw.value='demo2026';er.textContent=''};
+document.querySelectorAll('input[name=role]').forEach(x=>x.addEventListener('change',fillAcc));fillAcc();
+$('loginForm').addEventListener('submit',e=>{e.preventDefault();const r=document.querySelector('input[name=role]:checked').value;if(!em.value.trim()||!pw.value){er.textContent='Isi email dan kata sandi demo.';return}if(em.value.trim().toLowerCase()!==ACC[r]||pw.value!=='demo2026'){er.textContent='Gunakan akun demo: '+ACC[r]+' / demo2026';return}location.hash=r});
+const show=()=>{const h=location.hash.slice(1);const v=V.includes(h)?h:'masuk';V.forEach(x=>$('v-'+x).classList.toggle('hidden',x!==v));const inn=v!=='masuk';$('hdr').classList.toggle('hidden',!inn);document.querySelector('footer').classList.toggle('hidden',!inn);document.querySelectorAll('#swRole a').forEach(a=>a.dataset.r===v?a.setAttribute('aria-current','page'):a.removeAttribute('aria-current'));document.title=inn?'SELARAS · '+NM[v]:'SELARAS Rekonsiliasi Dana IPO';pop.classList.add('hidden');$('sheet').classList.add('hidden');if(!inn)fillAcc();if(v=='investor')drawBars();window.scrollTo(0,0)};
+window.addEventListener('hashchange',show);show();
+}
+
+</script>
+</body>
+</html>
