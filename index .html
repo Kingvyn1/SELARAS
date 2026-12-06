@@ -1,0 +1,504 @@
+<!doctype html>
+<html lang="id" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SELARAS</title>
+<meta name="description" content="Purwarupa SELARAS: rekonsiliasi prospektus, LRPD, dan laporan keuangan untuk dana IPO.">
+<style>
+:root,:root[data-theme="dark"]{
+  --bg:#131313;--side:#161616;--card:#1e1e1e;--card2:#262626;--ink:#f2f2f2;--muted:#9a9a9a;--line:#2e2e2e;
+  --acc:#f47b45;--acc-soft:rgba(244,123,69,.16);--acc-ink:#1a0e08;
+  --red:#ff6b5e;--red-soft:rgba(255,107,94,.15);--amber:#f2b84b;--amber-soft:rgba(242,184,75,.15);--green:#4cd38a;--green-soft:rgba(76,211,138,.14);
+  --white-line:#e9e9e9;--focus:#f9a37c;
+}
+:root[data-theme="light"]{
+  --bg:#f3f2ef;--side:#ffffff;--card:#ffffff;--card2:#f4f3f0;--ink:#1a1a1a;--muted:#666;--line:#e2e0db;
+  --acc:#d9581f;--acc-soft:rgba(217,88,31,.12);--acc-ink:#ffffff;
+  --red:#c3271b;--red-soft:#fbe7e4;--amber:#8f5d00;--amber-soft:#fbf0d8;--green:#1d7a48;--green-soft:#e2f3e9;
+  --white-line:#2b2b2b;--focus:#d9581f;
+}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.5 "Inter",system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:2px solid var(--focus);outline-offset:2px}
+.layout{display:grid;grid-template-columns:220px minmax(0,1fr);min-height:100vh}
+.layout>div{min-width:0}
+aside{background:var(--side);border-right:1px solid var(--line);padding:22px 14px;position:sticky;top:0;height:100vh;display:flex;flex-direction:column;gap:4px}
+.brand{display:flex;align-items:center;gap:10px;font-weight:700;letter-spacing:.06em;margin:0 8px 26px}
+.brand svg{width:26px;height:26px;color:var(--acc)}
+.nav{display:flex;align-items:center;gap:12px;width:100%;border:0;background:transparent;color:var(--muted);padding:10px 12px;border-radius:10px;text-align:left;font-size:.9rem}
+.nav svg{width:18px;height:18px;flex:none}
+.nav:hover{color:var(--ink)}
+.nav[aria-current="true"]{background:var(--card2);color:var(--ink);font-weight:600}
+.nav[aria-current="true"] svg{color:var(--acc)}
+.side-sep{height:1px;background:var(--line);margin:14px 6px}
+.side-label{font-size:.72rem;text-transform:uppercase;letter-spacing:.08em;color:var(--muted);margin:4px 12px}
+.content{padding:22px 26px 40px;min-width:0}
+.crumb{font-size:.78rem;color:var(--muted)}
+.headrow{display:flex;align-items:center;gap:12px;margin-bottom:18px}
+h1{font-size:1.45rem;margin:2px 0 0;line-height:1.25}
+.headrow .grow{flex:1}
+.avatar{width:38px;height:38px;border-radius:50%;background:var(--acc);color:var(--acc-ink);display:grid;place-items:center;font-weight:700}
+.kpis{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.kpi{background:var(--card);border-radius:14px;padding:12px 14px;display:flex;gap:10px;align-items:center;min-width:0}
+.kpi .ic{width:32px;height:32px;border-radius:9px;background:var(--card2);display:grid;place-items:center;flex:none;color:var(--ink)}
+.kpi .ic svg{width:16px;height:16px}
+.kpi small{display:block;color:var(--muted);font-size:.72rem;line-height:1.3}
+.kpi b{display:block;font-size:1.02rem;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.grid{display:grid;gap:14px}
+.g-2{grid-template-columns:1.15fr 1fr}
+.g-4{grid-template-columns:repeat(4,minmax(0,1fr))}
+.card{background:var(--card);border-radius:16px;padding:16px 18px;min-width:0}
+.card h2{font-size:.98rem;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+.card h2 .sp{flex:1}
+.tag{font-size:.7rem;font-weight:600;border-radius:99px;padding:2px 9px;background:var(--card2);color:var(--muted);white-space:nowrap}
+.tag.acc{background:var(--acc-soft);color:var(--acc)}
+.big{font-size:1.9rem;font-weight:700;line-height:1.1}
+.muted{color:var(--muted)} .small{font-size:.8rem}
+.ok{color:var(--green);font-weight:600}
+.hbar{display:grid;grid-template-columns:110px 1fr 48px;align-items:center;gap:10px;margin:10px 0;font-size:.82rem}
+.hbar .tr{height:10px;background:var(--card2);border-radius:99px;overflow:hidden}
+.hbar .fl{height:100%;background:var(--acc);border-radius:99px}
+.hbar .v{text-align:right;color:var(--muted);font-variant-numeric:tabular-nums}
+.vbars{display:flex;align-items:flex-end;gap:10px;height:150px;padding-top:8px}
+.vb{flex:1;display:flex;flex-direction:column;align-items:center;gap:6px;border:0;background:transparent;padding:0;height:100%;justify-content:flex-end}
+.vb i{display:block;width:12px;border-radius:99px;background:linear-gradient(180deg,var(--acc),rgba(244,123,69,.15))}
+.vb.merah i{background:linear-gradient(180deg,var(--red),rgba(255,107,94,.15))}
+.vb.kuning i{background:linear-gradient(180deg,var(--amber),rgba(242,184,75,.15))}
+.vb.hijau i{background:linear-gradient(180deg,var(--green),rgba(76,211,138,.15))}
+.vb span{font-size:.7rem;color:var(--muted)}
+.list-row{display:flex;align-items:center;gap:10px;background:var(--card2);border-radius:12px;padding:9px 10px;margin:8px 0}
+.list-row .av{width:32px;height:32px;border-radius:50%;display:grid;place-items:center;font-size:.72rem;font-weight:700;flex:none}
+.list-row b{display:block;font-size:.85rem}
+.list-row small{color:var(--muted);font-size:.72rem}
+.list-row .grow{flex:1;min-width:0}
+.todo label{display:flex;gap:10px;align-items:flex-start;font-size:.84rem;margin:9px 0;cursor:pointer}
+.todo input{appearance:none;width:18px;height:18px;border:1.5px solid var(--muted);border-radius:5px;flex:none;margin-top:1px;display:grid;place-items:center}
+.todo input:checked{background:var(--acc);border-color:var(--acc)}
+.todo input:checked::after{content:"";width:8px;height:4px;border:2px solid var(--acc-ink);border-top:0;border-right:0;transform:rotate(-45deg) translate(1px,-1px)}
+.todo input:checked+span{font-weight:600}
+.tbl{overflow-x:auto}
+table{width:100%;border-collapse:separate;border-spacing:0 8px;font-size:.85rem}
+th{text-align:left;color:var(--muted);font-weight:500;padding:4px 12px}
+td{background:var(--card2);padding:11px 12px;vertical-align:top}
+td:first-child{border-radius:10px 0 0 10px} td:last-child{border-radius:0 10px 10px 0}
+td.num,th.num{text-align:right;font-variant-numeric:tabular-nums;white-space:nowrap}
+.pill{display:inline-block;border-radius:99px;padding:2px 10px;font-size:.74rem;font-weight:600;white-space:nowrap}
+.p-merah{background:var(--red-soft);color:var(--red)} .p-kuning{background:var(--amber-soft);color:var(--amber)} .p-hijau{background:var(--green-soft);color:var(--green)} .p-abu{background:var(--card);color:var(--muted);border:1px solid var(--line)}
+.chips{display:flex;gap:8px;flex-wrap:wrap}
+.chip{border:1px solid var(--line);background:var(--card2);border-radius:99px;padding:6px 13px;font-size:.8rem;color:var(--muted)}
+.chip[aria-selected="true"]{background:var(--acc);border-color:var(--acc);color:var(--acc-ink);font-weight:600}
+.btn{background:var(--acc);color:var(--acc-ink);border:0;border-radius:10px;padding:9px 16px;font-weight:600;min-height:40px}
+.btn.ghost{background:var(--card2);color:var(--ink)}
+.row{display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+label.f{display:block;font-size:.75rem;color:var(--muted);margin:8px 0 4px}
+input[type=number],input[type=text],select{width:100%;padding:9px 10px;border:1px solid var(--line);border-radius:10px;background:var(--card2);min-height:40px}
+input[aria-invalid="true"]{border-color:var(--red)}
+.fields{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:0 12px}
+.checks{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.chk{text-align:left;background:var(--card2);border:0;border-left:4px solid var(--line);border-radius:12px;padding:12px;color:var(--ink)}
+.chk b{display:block;font-size:.88rem} .chk small{color:var(--muted);font-size:.75rem}
+.chk.merah{border-left-color:var(--red)} .chk.kuning{border-left-color:var(--amber)} .chk.hijau{border-left-color:var(--green)}
+.chk .pill{margin-top:6px}
+.legend{display:flex;flex-wrap:wrap;gap:6px 14px;font-size:.75rem;color:var(--muted);margin-top:8px}
+.legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:6px}
+.donut-box{display:flex;align-items:center;gap:14px;flex-wrap:wrap}
+.statbox{display:flex;gap:10px;background:var(--card2);border-radius:12px;padding:10px 12px;margin-top:10px}
+.statbox div{flex:1} .statbox b{display:block;font-size:1rem}
+svg text{fill:var(--muted);font-size:11px}
+dialog{border:0;border-radius:16px;background:var(--card);color:var(--ink);max-width:560px;width:calc(100% - 32px);padding:20px}
+dialog::backdrop{background:rgba(0,0,0,.6)}
+dialog h2{margin-top:0}
+.login{max-width:440px;margin:8vh auto;padding:0 16px}
+.foot{font-size:.74rem;color:var(--muted);margin-top:20px;line-height:1.5}
+.hidden{display:none!important}
+.topbar{display:none}
+@media (max-width:1180px){.kpis{grid-template-columns:repeat(3,minmax(0,1fr))}.g-4{grid-template-columns:repeat(2,minmax(0,1fr))}.fields{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media (max-width:860px){
+  .layout{grid-template-columns:minmax(0,1fr)}
+  aside{display:none}
+  .topbar{display:block;position:sticky;top:0;z-index:5;background:var(--side);border-bottom:1px solid var(--line);padding:10px 16px}
+  .topbar .r1{display:flex;align-items:center;gap:8px}
+  .topbar .brand{margin:0;flex:1}
+  .topnav{display:flex;gap:6px;overflow-x:auto;margin-top:10px;scrollbar-width:none}
+  .topnav .nav{width:auto;white-space:nowrap;padding:7px 12px;background:var(--card2);border-radius:99px}
+  .topnav .nav[aria-current="true"]{background:var(--acc);color:var(--acc-ink)}
+  .topnav .nav[aria-current="true"] svg{color:var(--acc-ink)}
+  .content{padding:16px 16px 32px}
+  .g-2,.g-4{grid-template-columns:1fr}
+  .kpis{grid-template-columns:repeat(2,minmax(0,1fr));gap:10px}
+  .checks{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .fields{grid-template-columns:1fr 1fr}
+  .headrow .avatar{display:none}
+}
+@media (max-width:600px){.hs{display:none}}
+@media (max-width:380px){.fields{grid-template-columns:1fr}}
+.icon-btn{border:1px solid var(--line);background:var(--card2);color:var(--ink);border-radius:10px;padding:6px 10px;font-size:.8rem;min-height:36px}
+</style>
+</head>
+<body>
+<div id="root"></div>
+
+<dialog id="simDlg">
+  <h2>Apa yang disimulasikan?</h2>
+  <ul>
+    <li><b>Nyata:</b> angka POSA disalin manual dari dokumen publik, lengkap dengan dokumen dan catatannya.</li>
+    <li><b>Disimulasikan:</b> pembacaan PDF oleh kecerdasan buatan. Di purwarupa, hasil ekstraksi diganti data yang sudah dimasukkan.</li>
+    <li><b>Data contoh (fiktif):</b> mutasi rekening di tampilan auditor dan emiten "PT Contoh Tbk" di tampilan regulator.</li>
+    <li><b>Ambang:</b> 10 dan 50 persen adalah asumsi awal penulis; ambang waktu pemeriksaan 6 adalah asumsi purwarupa.</li>
+  </ul>
+  <button class="btn" data-close="simDlg">Tutup</button>
+</dialog>
+<dialog id="chkDlg"><div id="chkBody"></div><button class="btn" data-close="chkDlg">Tutup</button></dialog>
+
+<script>
+(function(){
+"use strict";
+const store={get(k,d){try{const v=localStorage.getItem(k);return v===null?d:JSON.parse(v)}catch(e){return d}},
+             set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+const root=document.documentElement;
+root.setAttribute("data-theme",store.get("selaras-theme2","dark"));
+function toggleTheme(){const n=root.getAttribute("data-theme")==="dark"?"light":"dark";root.setAttribute("data-theme",n);store.set("selaras-theme2",n);}
+
+const M=1e9;
+const rpM=v=>"Rp"+(v/M).toLocaleString("id-ID",{minimumFractionDigits:2,maximumFractionDigits:2})+" M";
+const rp=v=>"Rp"+Math.round(v).toLocaleString("id-ID");
+const pct=v=>(v*100).toLocaleString("id-ID",{maximumFractionDigits:1})+"%";
+const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+
+/* ---------- data POSA (publik, disalin manual) ---------- */
+const POSA={
+  kode:"POSA",nama:"PT Bliss Properti Indonesia Tbk",tahunIPO:2019,bulanSejakIPO:86,
+  hasilBersih:249486510000, rencana:249508510000,
+  rencanaMK:197111722900, rencanaBM:52396787100,
+  realMK:168457646906, realBM:39826786568,
+  sisa:41202076526, sisaDi:"afiliasi", sisaBunga:0,
+  kas:12834569371,
+  uangMuka:116888271411, cadUM:81562635307,
+  piutangRel:31659381216, cadPiutang:31659381216,
+  sumber:{
+    hasilBersih:"LRPD per Juni 2026",rencana:"LRPD per Juni 2026",realMK:"LRPD per Juni 2026",realBM:"LRPD per Juni 2026",
+    sisa:"LRPD per Juni 2026",kas:"LK 31 Mar 2023, Catatan 5",uangMuka:"LK 31 Mar 2023, Catatan 9",
+    cadUM:"LK 31 Mar 2023, Catatan 9",piutangRel:"LK 31 Mar 2023, Catatan 34",
+    rencanaMK:"LRPD per Juni 2026",rencanaBM:"LRPD per Juni 2026"
+  },
+  ojk:"OJK (SP 56/GKPB/OJK/III/2026): uang muka Rp116,7 miliar dan piutang pihak berelasi Rp31,25 miliar bersumber dari dana IPO tanpa manfaat ekonomi masa depan."
+};
+
+/* ---------- mesin aturan: enam pemeriksaan ---------- */
+const AMBANG={um:0.10,cad:0.50,selisih:0.10};
+function runChecks(d){
+  const realTot=d.realMK+d.realBM;
+  const r=[];
+  // 1 deviasi
+  const lebih=d.rencana-d.hasilBersih;
+  const devMK=d.rencanaMK?d.realMK/d.rencanaMK:1, devBM=d.rencanaBM?d.realBM/d.rencanaBM:1;
+  let s1="hijau"; if(Math.abs(lebih)>0||devMK<0.9||devBM<0.9) s1="kuning"; if(devMK>1+AMBANG.selisih||devBM>1+AMBANG.selisih) s1="merah";
+  r.push({no:1,nama:"Rencana",judul:"Deviasi realisasi terhadap rencana",dasar:"Pasal 16 dan 17",status:s1,
+    temuan:`Rencana ${lebih>0?"melebihi":"berbeda dari"} hasil bersih ${rp(Math.abs(lebih))}; realisasi modal kerja ${pct(devMK)} dan belanja modal ${pct(devBM)} dari rencana.`,
+    logika:"Kuning bila rencana ≠ hasil bersih atau realisasi pos < 90% rencana; merah bila realisasi pos melebihi rencana > 10%.",
+    uji:"Minta rekonsiliasi rencana dan hasil bersih dari emiten."});
+  // 2 uang muka
+  const umRasio=d.realMK?d.uangMuka/d.realMK:0;
+  let s2=d.uangMuka>0?"kuning":"hijau"; if(umRasio>AMBANG.um) s2="merah";
+  r.push({no:2,nama:"Uang muka",judul:"Uang muka dari dana IPO",dasar:"Pasal 10 (pola)",status:s2,
+    temuan:`Uang muka ${rpM(d.uangMuka)} = ${pct(umRasio)} realisasi modal kerja.`,
+    logika:"Kuning bila ada uang muka terkait dana IPO; merah bila nilainya > 10% realisasi modal kerja.",
+    uji:"Konfirmasi ke penerima uang muka dan periksa kontrak serta progres barang atau jasa."});
+  // 3 realisasi vs pos LK
+  const cadRasio=d.uangMuka?d.cadUM/d.uangMuka:0;
+  let s3="hijau"; if(umRasio>AMBANG.um) s3="kuning"; if(umRasio>AMBANG.um&&cadRasio>AMBANG.cad) s3="merah";
+  r.push({no:3,nama:"Pos LK",judul:"Realisasi LRPD terhadap pos laporan keuangan",dasar:"Penjelasan Pasal 2",status:s3,
+    temuan:`Uang muka setara ${pct(umRasio)} realisasi modal kerja; ${pct(cadRasio)} uang muka sudah dicadangkan.`,
+    logika:"Kuning bila uang muka > 10% realisasi; merah bila juga cadangan penurunan nilai > 50% uang muka.",
+    uji:"Uji asersi keberadaan dan penilaian aset yang dibeli dengan dana IPO."});
+  // 4 sisa dana vs pencatatan
+  const ditemukan=d.sisaDi==="afiliasi"?Math.max(0,d.piutangRel-d.cadPiutang):d.kas;
+  const selisih=d.sisa?(d.sisa-Math.min(ditemukan,d.sisa))/d.sisa:0;
+  let s4="hijau"; if(selisih>0) s4="kuning"; if(selisih>AMBANG.selisih) s4="merah";
+  r.push({no:4,nama:"Sisa dana",judul:"Sisa dana terhadap pencatatan di laporan keuangan",dasar:"Pasal 6, 13, dan 22",status:s4,
+    temuan:`Sisa dana ${rpM(d.sisa)} di ${d.sisaDi==="afiliasi"?"pihak afiliasi":"bank"}; yang tercatat ${d.sisaDi==="afiliasi"?"saldo pihak berelasi neto":"kas"} ${rpM(ditemukan)} (selisih ${pct(selisih)}).`,
+    logika:"Merah bila sisa dana tidak ditemukan di tempat yang disebut LRPD (kas di bank, atau saldo pihak berelasi neto cadangan bila di afiliasi) dan selisihnya > 10%.",
+    uji:"Minta konfirmasi saldo langsung ke bank atau pihak afiliasi."});
+  // 5 pihak berelasi
+  const cadRel=d.piutangRel?d.cadPiutang/d.piutangRel:0;
+  let s5="hijau"; const f5=(d.sisaDi==="afiliasi")+(cadRel>AMBANG.cad); if(f5===1) s5="kuning"; if(f5===2) s5="merah";
+  r.push({no:5,nama:"Pihak berelasi",judul:"Pihak berelasi dan pengendali",dasar:"Pasal 6 ayat (1) huruf g; POJK 17/2020",status:s5,
+    temuan:`Piutang pihak berelasi ${rpM(d.piutangRel)}, dicadangkan ${pct(cadRel)}; sisa dana ${d.sisaDi==="afiliasi"?"ditempatkan di afiliasi":"di bank"}.`,
+    logika:"Kuning bila sisa dana ditempatkan di afiliasi atau piutang pihak berelasi dicadangkan > 50%; merah bila keduanya terjadi.",
+    uji:"Telusuri penerima akhir dan persetujuan transaksi pihak berelasi."});
+  // 6 target waktu
+  const thn=d.bulanSejakIPO/12;
+  let s6="hijau"; if(d.sisa>0&&d.bulanSejakIPO>12) s6="kuning"; if(d.sisa>0&&d.bulanSejakIPO>24&&d.sisaBunga<=0) s6="merah";
+  r.push({no:6,nama:"Target waktu",judul:"Target waktu dan dana mengendap",dasar:"Pasal 6 ayat (1) huruf h dan Pasal 12",status:s6,
+    temuan:`Sisa dana belum terpakai ${thn.toLocaleString("id-ID",{maximumFractionDigits:1})} tahun setelah IPO, bunga ${d.sisaBunga}%.`,
+    logika:"Kuning bila sisa dana masih ada > 12 bulan setelah IPO; merah bila > 24 bulan dan tidak berbunga. (Ambang waktu: asumsi purwarupa.)",
+    uji:"Minta rencana dan jadwal penggunaan sisa dana yang baru."});
+  return r;
+}
+function ringkas(r){const c={merah:0,kuning:0,hijau:0};r.forEach(x=>c[x.status]++);
+  const prio=c.merah>=2?"Prioritas tinggi":(c.merah===1||c.kuning>=2)?"Prioritas sedang":"Prioritas rendah";
+  const cls=c.merah>=2?"t":(c.merah===1||c.kuning>=2)?"s":"r"; return {c,prio,cls};}
+
+
+/* ---------- ikon ---------- */
+const I={
+ home:'<path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6h-6v6H4a1 1 0 0 1-1-1z"/>',
+ check:'<path d="M4 12l5 5L20 6"/>',
+ doc:'<path d="M6 3h8l4 4v14H6z"/><path d="M14 3v4h4M9 12h6M9 16h6"/>',
+ list:'<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>',
+ calc:'<rect x="5" y="3" width="14" height="18" rx="2"/><path d="M8 7h8M8 11h2M12 11h2M8 15h2M12 15h2M16 11v4"/>',
+ eye:'<path d="M2 12s4-7 10-7 10 7 10 7-4 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+ info:'<circle cx="12" cy="12" r="9"/><path d="M12 11v6M12 7.5v.01"/>',
+ moon:'<path d="M20 14.5A8 8 0 1 1 9.5 4 6.5 6.5 0 0 0 20 14.5z"/>',
+ out:'<path d="M14 4h5v16h-5M10 8l-4 4 4 4M6 12h10"/>',
+ user:'<circle cx="12" cy="8" r="4"/><path d="M4 21c1-4 4-6 8-6s7 2 8 6"/>',
+ cash:'<rect x="3" y="6" width="18" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/>',
+ bars:'<path d="M5 20V10M12 20V4M19 20v-7"/>',
+ alert:'<path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.01"/>',
+ clock:'<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>',
+ swap:'<path d="M4 8h14l-3-3M20 16H6l3 3"/>'
+};
+const ic=(n)=>`<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${I[n]}</svg>`;
+const LOGO='<svg viewBox="0 0 32 32" fill="none" stroke="currentColor" stroke-width="2.2" aria-hidden="true"><path d="M16 5v22M9 27h14M6 9h20M6 9l-4 9h8zM26 9l-4 9h8z"/><path d="M2 18a4 3 0 0 0 8 0M22 18a4 3 0 0 0 8 0"/></svg>';
+
+/* ---------- state ---------- */
+let role=store.get("selaras-role",null);
+let view=store.get("selaras-view","ringkasan");
+const VIEWS={
+ auditor:[["ringkasan","Ringkasan","home"],["pemeriksaan","Enam pemeriksaan","check"],["kertas","Kertas kerja","doc"]],
+ regulator:[["ringkasan","Ringkasan","home"],["pemeriksaan","Enam pemeriksaan","check"],["antrean","Antrean emiten","list"],["uji","Uji emiten lain","calc"]],
+ investor:[["ringkasan","Ringkasan","home"],["pemeriksaan","Enam pemeriksaan","check"]]
+};
+const ROLE_NAME={auditor:"Auditor dan komite audit",regulator:"Regulator (OJK)",investor:"Investor"};
+let lastChecks=runChecks(POSA);
+
+/* ---------- komponen ---------- */
+const kpi=(icon,label,val)=>`<div class="kpi"><div class="ic">${ic(icon)}</div><div style="min-width:0"><small>${label}</small><b>${val}</b></div></div>`;
+function vbars(r){return `<div class="vbars">${r.map(x=>{const h={merah:100,kuning:62,hijau:30}[x.status];return `<button class="vb ${x.status}" data-chk="${x.no}" aria-label="Pemeriksaan ${x.no}, ${x.status}"><i style="height:${h}%"></i><span>${x.no}</span></button>`}).join("")}</div>`;}
+function checksGrid(r,awam){return `<div class="checks">${r.map(x=>`<button class="chk ${x.status}" data-chk="${x.no}"><b>${x.no}. ${x.nama}</b><small>${esc(awam?awamText(x):x.dasar)}</small><br><span class="pill p-${x.status}">${lbl(x.status)}</span></button>`).join("")}</div>`;}
+const lbl=s=>s==="merah"?"Perlu uji lanjut":s==="kuning"?"Perhatikan":"Sesuai";
+function awamText(x){return {1:"Apakah rencana dan realisasi cocok?",2:"Apakah dana dipakai sebagai uang muka?",3:"Apakah dana benar-benar menjadi aset?",4:"Apakah sisa dana bisa ditemukan?",5:"Apakah dana mengalir ke pihak terkait?",6:"Apakah dana mengendap terlalu lama?"}[x.no];}
+function openCheck(no){const x=lastChecks.find(c=>c.no==no);if(!x)return;
+  document.getElementById("chkBody").innerHTML=`<div class="crumb">Pemeriksaan ${x.no} · ${esc(x.dasar)}</div><h2>${esc(x.judul)}</h2>
+  <p><span class="pill p-${x.status}">${x.status.toUpperCase()} · ${lbl(x.status)}</span></p>
+  <p><b>Temuan:</b> ${esc(x.temuan)}</p><p><b>Logika aturan:</b> ${esc(x.logika)}</p><p><b>Uji lanjutan:</b> ${esc(x.uji)}</p>
+  <p class="small muted">Keputusan tindak lanjut ada di tangan manusia. Status merah bukan penilaian pelanggaran.</p>`;
+  document.getElementById("chkDlg").showModal();}
+function donut(parts,size){const r=46,c=2*Math.PI*r;let off=0;const tot=parts.reduce((a,p)=>a+p.v,0);
+  return `<svg width="${size}" height="${size}" viewBox="0 0 120 120" role="img" aria-label="${parts.map(p=>p.l+' '+pct(p.v/tot)).join(', ')}">${parts.map(p=>{const len=p.v/tot*c;const s=`<circle cx="60" cy="60" r="${r}" fill="none" stroke="${p.c}" stroke-width="22" stroke-dasharray="${len} ${c-len}" stroke-dashoffset="${-off}" transform="rotate(-90 60 60)"/>`;off+=len;return s;}).join("")}</svg>`;}
+function lineChart(){ // cadangan penurunan nilai uang muka: dua titik nyata
+  const W=400,H=180,p={l:30,r:12,t:20,b:26},max=130;
+  const xs=[p.l+40,W-p.r-40];const y=v=>p.t+(1-v/max)*(H-p.t-p.b);
+  const cad=[81.56,116.80],bruto=116.89;
+  const grid=[0,40,80,120].map(v=>`<line x1="${p.l}" x2="${W-p.r}" y1="${y(v)}" y2="${y(v)}" stroke="var(--line)"/><text x="4" y="${y(v)+3}">${v}</text>`).join("");
+  const mx=(xs[0]+xs[1])/2;
+  return `<svg viewBox="0 0 ${W} ${H}" width="100%" role="img" aria-label="Cadangan penurunan nilai uang muka naik dari Rp81,56 miliar (Maret 2023) menjadi Rp116,80 miliar (September 2025), mendekati uang muka bruto Rp116,89 miliar">
+   ${grid}
+   <line x1="${p.l}" x2="${W-p.r}" y1="${y(bruto)}" y2="${y(bruto)}" stroke="var(--white-line)" stroke-dasharray="5 5" stroke-width="1.5"/>
+   <path d="M${xs[0]},${y(cad[0])} C${mx},${y(cad[0])} ${mx},${y(cad[1])} ${xs[1]},${y(cad[1])}" fill="none" stroke="var(--acc)" stroke-width="3"/>
+   ${cad.map((v,i)=>`<circle cx="${xs[i]}" cy="${y(v)}" r="5" fill="var(--card)" stroke="var(--acc)" stroke-width="2.5"/>`).join("")}
+   <rect x="${xs[1]-48}" y="${y(cad[1])-34}" width="62" height="20" rx="6" fill="var(--acc)"/><text x="${xs[1]-17}" y="${y(cad[1])-20}" text-anchor="middle" style="fill:var(--acc-ink);font-weight:700">Rp116,80 M</text>
+   <text x="${xs[0]}" y="${H-6}" text-anchor="middle">Mar 2023</text><text x="${xs[1]}" y="${H-6}" text-anchor="middle">Sep 2025</text>
+   <text x="${xs[0]+6}" y="${y(cad[0])+18}">Rp81,56 M</text>
+  </svg>`;}
+const hbar=(l,v,max,txt)=>`<div class="hbar"><span>${l}</span><div class="tr"><div class="fl" style="width:${Math.min(100,v/max*100)}%"></div></div><span class="v">${txt}</span></div>`;
+
+/* ---------- shell ---------- */
+const rootEl=document.getElementById("root");
+function navHtml(){return VIEWS[role].map(([k,l,i])=>`<button class="nav" data-view="${k}" aria-current="${k===view}">${ic(i)}${l}</button>`).join("");}
+function roleHtml(){return Object.keys(VIEWS).map(k=>`<button class="nav" data-role="${k}" aria-current="${k===role}">${ic(k==="investor"?"eye":k==="regulator"?"bars":"user")}${k[0].toUpperCase()+k.slice(1)}</button>`).join("");}
+function shell(title,crumb,body){
+  rootEl.innerHTML=`<div class="layout">
+  <aside aria-label="Navigasi">
+    <div class="brand">${LOGO}SELARAS</div>
+    ${navHtml()}
+    <div class="side-sep"></div><div class="side-label">Peran</div>${roleHtml()}
+    <div class="side-sep"></div>
+    <button class="nav" data-act="sim">${ic("info")}Apa yang disimulasikan?</button>
+    <button class="nav" data-act="theme">${ic("moon")}Ganti tema</button>
+    <button class="nav" data-act="out">${ic("out")}Keluar</button>
+  </aside>
+  <div>
+    <div class="topbar"><div class="r1"><div class="brand">${LOGO}SELARAS</div>
+      <select aria-label="Peran" id="roleSel" style="width:auto;min-height:36px;padding:4px 8px">${Object.keys(VIEWS).map(k=>`<option value="${k}" ${k===role?"selected":""}>${k[0].toUpperCase()+k.slice(1)}</option>`).join("")}</select>
+      <button class="icon-btn" data-act="theme" aria-label="Ganti tema">${"Tema"}</button><button class="icon-btn" data-act="out">Keluar</button></div>
+      <nav class="topnav">${navHtml()}<button class="nav" data-act="sim">${ic("info")}Simulasi?</button></nav></div>
+    <main class="content">
+      <div class="headrow"><div class="grow"><div class="crumb">${crumb}</div><h1>${title}</h1></div><div class="avatar" title="${ROLE_NAME[role]}">${role[0].toUpperCase()}</div></div>
+      ${body}
+      <p class="foot">Mode demo · uji retrospektif. Angka POSA disalin manual dari LRPD per Juni 2026, LK interim 31 Maret 2023 dan 30 September 2025, serta Siaran Pers OJK SP 56/GKPB/OJK/III/2026. Angka berlabel <b>data contoh</b> bersifat fiktif. Status merah berarti perlu uji lanjut, bukan penilaian pelanggaran.</p>
+    </main>
+  </div></div>`;
+  rootEl.querySelectorAll("[data-view]").forEach(b=>b.addEventListener("click",()=>{view=b.dataset.view;store.set("selaras-view",view);render();}));
+  rootEl.querySelectorAll("[data-role]").forEach(b=>b.addEventListener("click",()=>setRole(b.dataset.role)));
+  const rs=document.getElementById("roleSel");rs.addEventListener("change",()=>setRole(rs.value));
+  rootEl.querySelectorAll('[data-act="sim"]').forEach(b=>b.addEventListener("click",()=>document.getElementById("simDlg").showModal()));
+  rootEl.querySelectorAll('[data-act="theme"]').forEach(b=>b.addEventListener("click",toggleTheme));
+  rootEl.querySelectorAll('[data-act="out"]').forEach(b=>b.addEventListener("click",()=>{role=null;store.set("selaras-role",null);render();}));
+  rootEl.querySelectorAll("[data-chk]").forEach(b=>b.addEventListener("click",()=>openCheck(b.dataset.chk)));
+}
+function setRole(r){role=r;store.set("selaras-role",r);if(!VIEWS[r].some(v=>v[0]===view)){view="ringkasan";store.set("selaras-view",view);}render();}
+
+/* ---------- login ---------- */
+function login(){
+  rootEl.innerHTML=`<div class="login"><div class="brand" style="margin:0 0 22px">${LOGO}SELARAS</div>
+   <div class="card"><div class="crumb">Rekonsiliasi prospektus, LRPD, dan laporan keuangan</div>
+   <h1 style="margin-bottom:12px">Apakah dana IPO benar-benar menjadi aset?</h1>
+   <label class="f" for="loginRole">Masuk sebagai</label>
+   <select id="loginRole"><option value="auditor">Auditor dan komite audit</option><option value="regulator">Regulator (OJK)</option><option value="investor">Investor</option></select>
+   <p class="small muted">Tiap peran melihat data berbeda. Mutasi rekening hanya tampil untuk auditor.</p>
+   <button class="btn" id="loginBtn" style="width:100%">Masuk</button>
+   <div class="row" style="margin-top:12px;justify-content:space-between"><button class="icon-btn" id="lSim">Apa yang disimulasikan?</button><button class="icon-btn" id="lTheme">Ganti tema</button></div></div></div>`;
+  document.getElementById("loginBtn").addEventListener("click",()=>{view="ringkasan";setRole(document.getElementById("loginRole").value);});
+  document.getElementById("lSim").addEventListener("click",()=>document.getElementById("simDlg").showModal());
+  document.getElementById("lTheme").addEventListener("click",toggleTheme);
+}
+
+/* ---------- data tambahan ---------- */
+const MUTASI=[["03-05-2019","Penerimaan dana IPO",249.49,"Rekening khusus IPO"],["15-05-2019","Transfer uang muka",-60.00,"Vendor"],["28-06-2019","Transfer uang muka",-56.89,"Vendor"],["12-08-2019","Pembayaran belanja modal",-39.83,"Kontraktor"],["20-09-2019","Penempatan sisa dana",-41.20,"Pihak afiliasi"]];
+const TODO=["Cocokkan realisasi modal kerja dengan Catatan 9","Kirim konfirmasi saldo ke penerima uang muka","Uji penurunan nilai uang muka","Konfirmasi sisa dana di pihak afiliasi","Telusuri persetujuan transaksi pihak berelasi","Minta jadwal baru penggunaan sisa dana"];
+const QUEUE=[{kode:"POSA",nama:"PT Bliss Properti Indonesia Tbk",pola:"uangmuka",status:"dipindai",ruj:"SP 56/GKPB/OJK/III/2026"},
+ {kode:"MML",nama:"PT Multi Makmur Lemindo Tbk",pola:"aset",status:"belum",ruj:"SP 32/GKPB/OJK/II/2026"},
+ {kode:"IPPE",nama:"PT Indo Pureco Pratama Tbk",pola:"uangmuka",status:"belum",ruj:"Siaran Pers OJK SP 42 (2026)"}];
+const CONTOH={kode:"CNTH",nama:"PT Contoh Tbk (data contoh)",bulanSejakIPO:20,hasilBersih:120e9,rencana:120e9,rencanaMK:80e9,rencanaBM:40e9,realMK:70e9,realBM:30e9,sisa:20e9,sisaDi:"bank",sisaBunga:4,kas:19.5e9,uangMuka:5e9,cadUM:0,piutangRel:0,cadPiutang:0};
+
+/* ---------- tampilan ---------- */
+function kpiRow(){const s=ringkas(lastChecks);return `<div class="kpis">
+  ${kpi("cash","Hasil bersih IPO 2019",rpM(POSA.hasilBersih))}
+  ${kpi("bars","Realisasi menurut LRPD",rpM(POSA.realMK+POSA.realBM))}
+  ${kpi("swap","Sisa dana di afiliasi",rpM(POSA.sisa))}
+  ${kpi("alert","Uang muka ke vendor",rpM(POSA.uangMuka))}
+  ${kpi("check","Pemeriksaan merah",s.c.merah+" dari 6")}
+  ${kpi("clock","Umur dana IPO",(POSA.bulanSejakIPO/12).toLocaleString("id-ID",{maximumFractionDigits:1})+" tahun")}</div>`;}
+function ringkasan(){
+  const s=ringkas(lastChecks);
+  const totRenc=POSA.rencanaMK+POSA.rencanaBM;
+  const realCard=`<div class="card"><h2>Realisasi terhadap rencana<span class="sp"></span><span class="tag">LRPD per Juni 2026</span></h2>
+    ${hbar("Modal kerja",POSA.realMK,POSA.rencanaMK,pct(POSA.realMK/POSA.rencanaMK))}
+    ${hbar("Belanja modal",POSA.realBM,POSA.rencanaBM,pct(POSA.realBM/POSA.rencanaBM))}
+    ${hbar("Total terpakai",POSA.realMK+POSA.realBM,totRenc,pct((POSA.realMK+POSA.realBM)/totRenc))}
+    ${hbar("Uang muka / MK",POSA.uangMuka,POSA.realMK,pct(POSA.uangMuka/POSA.realMK))}
+    ${hbar("Cadangan / UM",POSA.cadUM,POSA.uangMuka,pct(POSA.cadUM/POSA.uangMuka))}
+    <div class="small muted">Rencana modal kerja ${rpM(POSA.rencanaMK)}, belanja modal ${rpM(POSA.rencanaBM)}.</div></div>`;
+  const lineCard=`<div class="card"><h2><span class="tag">Mar 2023 – Sep 2025</span><span class="sp"></span><span class="tag acc">Data publik</span></h2>
+    <div class="big">${rpM(116.80e9)}</div><div class="small muted">Cadangan penurunan nilai uang muka, September 2025</div>
+    <div class="small" style="margin:6px 0"><span style="color:var(--red);font-weight:600">▲ dari ${rpM(81.56e9)}</span> · hampir sama dengan uang muka bruto</div>
+    ${lineChart()}
+    <div class="legend"><span><i style="background:var(--acc)"></i>Cadangan penurunan nilai</span><span><i style="background:var(--white-line)"></i>Uang muka bruto Rp116,89 M (Mar 2023)</span></div></div>`;
+  const pieParts=[{l:"Realisasi modal kerja",v:POSA.realMK,c:"var(--acc)"},{l:"Realisasi belanja modal",v:POSA.realBM,c:"var(--white-line)"},{l:"Sisa dana",v:POSA.sisa,c:"var(--muted)"}];
+  const pieCard=`<div class="card"><h2>Komposisi dana IPO</h2><div class="donut-box">${donut(pieParts,130)}<div class="legend" style="flex-direction:column">${pieParts.map(p=>`<span><i style="background:${p.c}"></i>${p.l} ${pct(p.v/POSA.hasilBersih)}</span>`).join("")}</div></div>
+    <div class="statbox"><div><small class="muted">Sisa dana</small><b>${rpM(POSA.sisa)}</b></div><div><small class="muted">Bunga</small><b>0%</b></div></div></div>`;
+  const checkCard=`<div class="card"><h2>Enam pemeriksaan<span class="sp"></span><span class="pill p-${s.cls==="t"?"merah":s.cls==="s"?"kuning":"hijau"}">${s.prio}</span></h2>
+    <div class="row" style="align-items:baseline;gap:6px"><span class="big">${s.c.merah}</span><span class="small muted">merah · ${s.c.kuning} kuning · ${s.c.hijau} hijau</span></div>${vbars(lastChecks)}<div class="small muted">Ketuk batang untuk melihat temuan.</div></div>`;
+  let mid="",bottom="";
+  if(role==="auditor"){
+    const done=store.get("selaras-todo",[]);
+    mid=`<div class="grid g-4" style="margin-top:14px">
+      <div class="card"><h2>Pemangku kepentingan</h2>${[["OJK","Pemilik standar aturan","var(--acc)"],["BEI","Penyedia data terbaca mesin","var(--amber)"],["IAPI","Panduan prosedur audit","var(--green)"]].map(([a,b,c])=>`<div class="list-row"><div class="av" style="background:${c};color:#111">${a.slice(0,2)}</div><div class="grow"><b>${a}</b><small>${b}</small></div></div>`).join("")}</div>
+      <div class="card todo" id="todo"><h2>Daftar uji lanjutan<span class="sp"></span><span class="tag" id="todoCount"></span></h2>${TODO.map((t,i)=>`<label><input type="checkbox" data-i="${i}" ${done.includes(i)?"checked":""}><span>${t}</span></label>`).join("")}<button class="btn ghost" id="todoReset" style="margin-top:6px">Kosongkan</button></div>
+      ${checkCard}${pieCard}</div>`;
+    bottom=mutasiCard();
+  }else if(role==="regulator"){
+    mid=`<div class="grid g-4" style="margin-top:14px">${checkCard}${pieCard}
+      <div class="card"><h2>Pola temuan OJK</h2>${[["UM","Uang muka dari dana IPO","POSA, IPPE"],["AS","Aset tanpa bukti transaksi","MML"],["RK","Kendali rekening dialihkan","POSA"]].map(([a,b,c])=>`<div class="list-row"><div class="av" style="background:var(--acc-soft);color:var(--acc)">${a}</div><div class="grow"><b>${b}</b><small>${c}</small></div></div>`).join("")}</div>
+      <div class="card"><h2>Batas akses data</h2><p class="small muted" style="margin-top:0">Mutasi rekening khusus dilampirkan pada LRPD yang disampaikan kepada OJK (Pasal 21 ayat 2 POJK 40/2025).</p><button class="btn" data-view="uji">Uji emiten lain</button></div></div>`;
+    bottom=queueCard("semua","semua");
+  }else{
+    mid=`<div class="grid g-2" style="margin-top:14px">${checkCard}${pieCard}</div>`;
+    bottom=`<div class="card" style="margin-top:14px"><h2>Apa artinya bagi investor?</h2><p style="margin:0">Dari Rp249,49 miliar dana IPO 2019, sebagian besar tercatat sudah dipakai. Namun ${rpM(POSA.uangMuka)} berupa uang muka kepada satu vendor yang sebagian besar sudah dicadangkan rugi, dan sisa dana ${rpM(POSA.sisa)} masih di pihak afiliasi tanpa bunga. Merah berarti <b>perlu uji lanjut</b>, bukan tuduhan. Baca dokumen resminya di keterbukaan informasi BEI.</p></div>`;
+  }
+  const head={auditor:"POSA · LRPD per Juni 2026 dan LK interim 31 Maret 2023",regulator:"Pengawasan dana hasil penawaran umum",investor:"Data publik · bahasa awam"}[role];
+  shell(role==="investor"?"Ke mana dana IPO POSA pergi?":"Ringkasan POSA",`${ROLE_NAME[role]} / ${head}`,
+    kpiRow()+`<div class="grid g-2">${lineCard}${realCard}</div>`+mid+bottom);
+  bindTodo();bindQueue();
+}
+function mutasiCard(){return `<div class="card tbl" style="margin-top:14px"><h2>Mutasi rekening IPO<span class="sp"></span><span class="tag acc">data contoh</span></h2>
+  <table><thead><tr><th>Tanggal</th><th>Uraian</th><th class="num">Rp miliar</th><th>Pihak</th></tr></thead><tbody>
+  ${MUTASI.map(m=>`<tr><td>${m[0]}</td><td>${m[1]}</td><td class="num">${m[2].toLocaleString("id-ID",{minimumFractionDigits:2})}</td><td>${m[3]}</td></tr>`).join("")}</tbody></table>
+  <div class="small muted">Fiktif, untuk menunjukkan fitur. Mutasi rekening POSA yang asli tidak dipublikasikan.</div></div>`;}
+function bindTodo(){const box=document.getElementById("todo");if(!box)return;
+  const upd=()=>{const d=[...box.querySelectorAll("input:checked")].map(x=>+x.dataset.i);store.set("selaras-todo",d);document.getElementById("todoCount").textContent=`${d.length}/${TODO.length}`;};
+  box.querySelectorAll("input").forEach(x=>x.addEventListener("change",upd));
+  document.getElementById("todoReset").addEventListener("click",()=>{box.querySelectorAll("input").forEach(x=>x.checked=false);upd();});upd();}
+function queueRows(filt,pola){const custom=store.get("selaras-custom",null);const list=[...QUEUE];
+  if(custom) list.push({kode:"UJI",nama:custom.nama,pola:"semua",status:"dipindai",ruj:"Input manual",data:custom});
+  const sk=q=>{if(q.status!=="dipindai")return -1;const c=ringkas(runChecks(q.data||POSA)).c;return c.merah*2+c.kuning;};
+  return list.filter(q=>(filt==="semua"||q.status===filt)&&(pola==="semua"||q.pola===pola||q.pola==="semua")).map(q=>({...q,skor:sk(q)})).sort((a,b)=>b.skor-a.skor);}
+function queueCard(filt,pola){const rows=queueRows(filt,pola);
+  return `<div class="card tbl" style="margin-top:14px" id="queueCard"><h2>Antrean pengawasan<span class="sp"></span><span class="tag">urut skor: 2×merah + kuning</span><span class="tag">${rows.length} emiten</span></h2>
+  <table><thead><tr><th>Emiten</th><th>Status SELARAS</th><th class="hs">Skor prioritas</th><th class="hs">Rujukan</th><th></th></tr></thead><tbody>
+  ${rows.length?rows.map(q=>{if(q.status!=="dipindai")return `<tr><td>${esc(q.nama)}</td><td><span class="pill p-abu">Belum dipindai</span></td><td class="muted hs">– · data belum diekstraksi</td><td class="muted hs">${q.ruj}</td><td></td></tr>`;
+    const s=ringkas(runChecks(q.data||POSA));return `<tr><td>${esc(q.nama)}</td><td><span class="pill p-${s.cls==="t"?"merah":s.cls==="s"?"kuning":"hijau"}">${s.c.merah} merah, ${s.c.kuning} kuning</span></td><td class="hs"><b>${q.skor}</b> · ${s.prio.replace("Prioritas ","")}</td><td class="muted hs">${q.ruj}</td><td><button class="btn ghost" data-open="${q.kode}" style="min-height:32px;padding:4px 12px">Lihat</button></td></tr>`;}).join(""):`<tr><td colspan="5" class="muted">Tidak ada emiten untuk filter ini.</td></tr>`}
+  </tbody></table></div>`;}
+function bindQueue(){document.querySelectorAll("[data-open]").forEach(b=>b.addEventListener("click",()=>{
+  const d=b.dataset.open==="UJI"?store.get("selaras-custom",null):POSA;lastChecks=runChecks(d);curEmiten=d;view="pemeriksaan";store.set("selaras-view",view);render(true);}));}
+let curEmiten=POSA;
+function pemeriksaan(keep){
+  if(!keep){curEmiten=POSA;lastChecks=runChecks(POSA);}
+  const s=ringkas(lastChecks);const awam=role==="investor";
+  shell(awam?"Enam pertanyaan tentang dana IPO":"Enam pemeriksaan berbasis pasal",`${ROLE_NAME[role]} / ${esc(curEmiten.nama)}`,
+   `<div class="kpis">${kpi("check","Merah",s.c.merah)}${kpi("alert","Kuning",s.c.kuning)}${kpi("check","Hijau",s.c.hijau)}${kpi("bars","Prioritas uji lanjut",s.prio.replace("Prioritas ",""))}${kpi("info","Ambang uang muka",">10%")}${kpi("info","Ambang cadangan",">50%")}</div>
+   <div class="grid g-2"><div class="card"><h2>Hasil per pemeriksaan</h2>${checksGrid(lastChecks,awam)}</div>
+   <div class="card"><h2>Tingkat sinyal</h2>${vbars(lastChecks)}<p class="small muted">Tinggi batang menunjukkan status, bukan besar pelanggaran. Ambang 10% dan 50% adalah asumsi awal penulis.</p>
+   ${curEmiten===POSA?`<div class="statbox"><div><small class="muted">Pembanding OJK</small><b class="small" style="font-weight:500">Uang muka Rp116,7 miliar dan piutang pihak berelasi Rp31,25 miliar dari dana IPO tanpa manfaat ekonomi masa depan (SP 56).</b></div></div>`:""}</div></div>
+   <div class="card tbl" style="margin-top:14px"><h2>Rincian temuan</h2><table><thead><tr><th>No</th><th>Pemeriksaan</th><th>Dasar</th><th>Temuan</th><th>Status</th></tr></thead><tbody>
+   ${lastChecks.map(x=>`<tr><td>${x.no}</td><td>${esc(x.judul)}</td><td class="muted">${esc(x.dasar)}</td><td>${esc(x.temuan)}</td><td><span class="pill p-${x.status}">${x.status}</span></td></tr>`).join("")}</tbody></table></div>`);
+}
+function kertas(){
+  const rows=[["Hasil bersih IPO","hasilBersih"],["Rencana penggunaan dana","rencana"],["Realisasi modal kerja","realMK"],["Realisasi belanja modal","realBM"],["Sisa dana (afiliasi, bunga 0%)","sisa"],["Kas dan setara kas","kas"],["Uang muka kepada vendor (bruto)","uangMuka"],["Cadangan penurunan nilai uang muka","cadUM"],["Piutang pihak berelasi (dicadangkan penuh)","piutangRel"]];
+  const done=store.get("selaras-todo",[]);
+  shell("Kertas kerja per pos",`${ROLE_NAME[role]} / POSA`,
+   `<div class="card tbl"><h2>Angka hasil ekstraksi<span class="sp"></span><span class="tag acc">disalin manual</span></h2><table><thead><tr><th>Pos</th><th class="num">Nilai</th><th>Halaman sumber</th></tr></thead><tbody>
+   ${rows.map(([l,k])=>`<tr><td>${l}</td><td class="num">${rp(POSA[k])}</td><td class="muted">${POSA.sumber[k]}</td></tr>`).join("")}</tbody></table></div>
+   <div class="grid g-2" style="margin-top:14px"><div class="card todo" id="todo"><h2>Daftar uji lanjutan<span class="sp"></span><span class="tag" id="todoCount"></span></h2>${TODO.map((t,i)=>`<label><input type="checkbox" data-i="${i}" ${done.includes(i)?"checked":""}><span>${t}</span></label>`).join("")}<button class="btn ghost" id="todoReset" style="margin-top:6px">Kosongkan</button></div>
+   <div class="card"><h2>Catatan uji ketahanan</h2><p class="small" style="margin-top:0">LK interim 30 September 2025 mencatat cadangan penurunan nilai uang muka Rp116,80 miliar (Maret 2023: Rp81,56 miliar) dan kas Rp5,27 miliar.</p><p class="small muted">LK Maret 2023 belum diaudit dan berjarak 39 bulan dari LRPD, sehingga temuan dibaca sebagai indikasi.</p></div></div>
+   ${mutasiCard()}`);
+  bindTodo();
+}
+function antrean(){
+  let filt="semua",pola="semua";
+  shell("Antrean emiten","Regulator (OJK) / pengawasan dana hasil penawaran umum",
+   `<div class="card"><div class="row" style="justify-content:space-between"><div class="chips" role="tablist">${[["semua","Semua"],["dipindai","Sudah dipindai"],["belum","Belum dipindai"]].map(([k,l])=>`<button class="chip" role="tab" data-f="${k}" aria-selected="${k==="semua"}">${l}</button>`).join("")}</div>
+   <select id="polaSel" aria-label="Pola temuan" style="width:auto"><option value="semua">Semua pola</option><option value="uangmuka">Uang muka dari dana IPO</option><option value="aset">Aset tanpa bukti transaksi</option></select></div></div>
+   <div id="qwrap">${queueCard(filt,pola)}</div>`);
+  const redraw=()=>{document.getElementById("qwrap").innerHTML=queueCard(filt,pola);bindQueue();};
+  document.querySelectorAll("[data-f]").forEach(c=>c.addEventListener("click",()=>{filt=c.dataset.f;document.querySelectorAll("[data-f]").forEach(x=>x.setAttribute("aria-selected",x===c));redraw();}));
+  document.getElementById("polaSel").addEventListener("change",e=>{pola=e.target.value;redraw();});bindQueue();
+}
+function uji(){
+  const F=[["nama","Nama emiten","text"],["hasilBersih","Hasil bersih IPO"],["rencana","Rencana penggunaan dana"],["rencanaMK","Rencana modal kerja"],["rencanaBM","Rencana belanja modal"],["realMK","Realisasi modal kerja"],["realBM","Realisasi belanja modal"],["sisa","Sisa dana"],["kas","Kas dan setara kas"],["uangMuka","Uang muka terkait dana IPO"],["cadUM","Cadangan uang muka"],["piutangRel","Piutang pihak berelasi"],["cadPiutang","Cadangan piutang pihak berelasi"],["bulanSejakIPO","Bulan sejak IPO","int"],["sisaBunga","Bunga sisa dana (%)","int"]];
+  shell("Uji emiten lain","Regulator (OJK) / input angka LRPD dan laporan keuangan",
+   `<div class="card"><h2>Masukkan angka (miliar rupiah)<span class="sp"></span><span class="tag">ekstraksi otomatis disimulasikan</span></h2>
+   <div class="fields" id="form">${F.map(([k,l,t])=>`<div><label class="f" for="f_${k}">${l}</label><input id="f_${k}" data-k="${k}" type="${t==="text"?"text":"number"}" step="any" inputmode="decimal"></div>`).join("")}
+   <div><label class="f" for="f_sisaDi">Sisa dana ditempatkan di</label><select id="f_sisaDi" data-k="sisaDi"><option value="bank">Bank</option><option value="afiliasi">Pihak afiliasi</option></select></div></div>
+   <div class="row" style="margin-top:14px"><button class="btn" id="runBtn">Jalankan 6 pemeriksaan</button><button class="btn ghost" id="fillBtn">Isi data contoh</button><button class="btn ghost" id="clearBtn">Kosongkan</button></div>
+   <p class="small muted" id="formMsg" role="status"></p></div><div id="out"></div>`);
+  const form=document.getElementById("form");
+  document.getElementById("fillBtn").addEventListener("click",()=>{form.querySelectorAll("[data-k]").forEach(i=>{const k=i.dataset.k,v=CONTOH[k];i.value=(k==="nama"||k==="sisaDi"||k==="bulanSejakIPO"||k==="sisaBunga")?v:+(v/M).toFixed(2);});document.getElementById("formMsg").textContent="Data contoh fiktif dimuat. Tekan Jalankan.";});
+  document.getElementById("clearBtn").addEventListener("click",()=>{form.querySelectorAll("input").forEach(i=>{i.value="";i.removeAttribute("aria-invalid")});document.getElementById("out").innerHTML="";document.getElementById("formMsg").textContent="";});
+  document.getElementById("runBtn").addEventListener("click",()=>{const d={};let ok=true;
+    form.querySelectorAll("[data-k]").forEach(i=>{const k=i.dataset.k;if(k==="nama"){d.nama=i.value.trim()||"Emiten uji";return;}if(k==="sisaDi"){d.sisaDi=i.value;return;}
+      const v=parseFloat(String(i.value).replace(",","."));if(isNaN(v)||v<0){ok=false;i.setAttribute("aria-invalid","true");}else{i.removeAttribute("aria-invalid");d[k]=(k==="bulanSejakIPO"||k==="sisaBunga")?v:v*M;}});
+    if(!ok){document.getElementById("formMsg").textContent="Lengkapi semua angka (boleh 0) atau tekan Isi data contoh.";return;}
+    store.set("selaras-custom",d);const r=runChecks(d);lastChecks=r;const s=ringkas(r);
+    document.getElementById("formMsg").textContent="Pemeriksaan selesai. Emiten ditambahkan ke antrean.";
+    const out=document.getElementById("out");out.innerHTML=`<div class="grid g-2" style="margin-top:14px"><div class="card"><h2>${esc(d.nama)}<span class="sp"></span><span class="pill p-${s.cls==="t"?"merah":s.cls==="s"?"kuning":"hijau"}">${s.prio}</span></h2>${checksGrid(r,false)}</div><div class="card"><h2>Tingkat sinyal</h2>${vbars(r)}<p class="small muted">${s.c.merah} merah · ${s.c.kuning} kuning · ${s.c.hijau} hijau</p></div></div>`;
+    out.querySelectorAll("[data-chk]").forEach(b=>b.addEventListener("click",()=>openCheck(b.dataset.chk)));});
+}
+
+function render(keep){
+  if(!role){login();return;}
+  if(!VIEWS[role].some(v=>v[0]===view)) view="ringkasan";
+  if(view!=="pemeriksaan"&&view!=="uji"){lastChecks=runChecks(POSA);curEmiten=POSA;}
+  ({ringkasan,pemeriksaan:()=>pemeriksaan(keep),kertas,antrean,uji}[view])();
+  window.scrollTo(0,0);
+}
+document.querySelectorAll("[data-close]").forEach(b=>b.addEventListener("click",()=>document.getElementById(b.dataset.close).close()));
+render();
+})();
+</script>
+</body>
+</html>
